@@ -517,7 +517,7 @@ function setup(){const e=$('setup');e.classList.remove('hid');app.classList.remo
  if(LINK.url){$('su').value=LINK.url;$('sn').onclick=()=>e.classList.add('hid')}
  $('sc').onclick=async()=>{const b=$('sc'),m=$('se'),u=($('su').value.match(/https:\/\/script\.google\.com\/(?:a\/macros\/[^/\s]+|macros)\/s\/[\w-]+\/exec/)||[])[0],k=$('sk').value.trim();m.textContent='';if(!u)return m.textContent='Paste the web app link. It ends in /exec.';if(!k)return m.textContent='Paste the key.';
   b.disabled=true;b.textContent='Connecting';try{const p=await ask({op:'load'},{url:u,key:k});LINK.url=u;LINK.key=k;localStorage.setItem(LK,JSON.stringify(LINK));navigator.storage?.persist?.().catch(()=>{});turn++;take(p);e.classList.add('hid');e.innerHTML='';show(1)}catch(x){m.textContent=why(x)}b.disabled=false;b.textContent='Connect'}}
-if(LINK.url){if(S.dirty){dirty=true;push()}refresh(!S.wt)}else setup();
+if(LINK.url){body();if(S.dirty){dirty=true;push()}refresh(!S.wt)}else setup();
 // ---- works offline, and updates itself ----
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let neu=false;const swap=()=>{if(neu&&(document.hidden||!app.classList.contains('sh')&&$('setup').classList.contains('hid')))location.reload()};
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!neu){neu=true;swap()}});document.addEventListener('visibilitychange',()=>{if(document.hidden)swap()});
