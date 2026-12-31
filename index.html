@@ -17,7 +17,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .peach{--acc:#f9c8a8;--deep:#f9c8a8}.sky{--acc:#b4d3f2;--deep:#b4d3f2}.lilac{--acc:#d3c6f0;--deep:#d3c6f0}
 .dk{--deep:#58775a}.dk.peach{--deep:#8f6247}.dk.sky{--deep:#46698c}.dk.lilac{--deep:#6b5d91}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+body{position:relative}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
 body{color:var(--ink);font:17px/22px -apple-system,"SF Pro Text",system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -50,7 +50,9 @@ h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.4px
 #bar button{position:relative;flex:1;font-size:11px;line-height:14px;font-weight:600;border-radius:26px}#bar svg{display:block;margin:2px auto 1px}
 .busy #bar{transform:translateY(120px);opacity:0}
 #toast{position:absolute;left:20px;right:20px;bottom:calc(var(--bot) + 72px);border-radius:24px;padding:12px 18px;font-size:15px;line-height:20px;display:flex;gap:14px;align-items:center;justify-content:space-between;text-align:left;background:var(--glass2)}#toast b{flex:none}
-#dim{position:fixed;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s}.dk #dim{background:rgba(0,0,0,.45)}.sh #dim{opacity:1;pointer-events:auto}
+#dim{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s}.dk #dim{background:rgba(0,0,0,.45)}.sh #dim{opacity:1;pointer-events:auto}
+/* wide screens: shade the sides too. Never position:fixed, iOS tints the status bar with it */
+@media(min-width:431px){body::before,body::after{content:"";position:absolute;top:0;bottom:0;width:calc(50% - 215px);background:rgba(0,0,0,.28);opacity:0;transition:opacity .25s;pointer-events:none}body::before{left:0}body::after{right:0}.dk body::before,.dk body::after{background:rgba(0,0,0,.45)}body:has(>.sh)::before,body:has(>.sh)::after{opacity:1}}
 #app:not(.sh) #sheet{-webkit-backdrop-filter:none;backdrop-filter:none}#sheet{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px)*.4 + 10px + var(--lift,0px));max-height:92%;overflow-y:auto;border-radius:38px;padding:0 24px 24px;background:var(--glass2);transform:translateY(115%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),bottom .28s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
 .sh #sheet{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),bottom .28s cubic-bezier(.2,.8,.2,1)}
 #grab{display:block;width:100%;height:32px;touch-action:none}#grab::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--sub);opacity:.6;margin:0 auto}
@@ -220,7 +222,7 @@ const busy=()=>app.classList.toggle('busy',app.classList.contains('sh')||app.cla
 function open(html){back=document.activeElement;$('sb').innerHTML=html;$('sheet').scrollTop=0;$('sheet').style.transform='';app.classList.add('sh');busy()}
 function close(){$('sheet').style.removeProperty('--lift');app.classList.remove('sh','st');$('sheet').style.transform='';busy();document.activeElement?.blur?.();back?.focus?.({preventScroll:true})}
 {let was=0;const inp=a=>a?.tagName=='INPUT'&&$('sheet').contains(a);$('sheet').addEventListener('focusout',e=>{if(inp(e.target))was=Date.now()});
- let hold=0;$('dim').addEventListener('pointerdown',()=>{hold=inp(document.activeElement)||Date.now()-was<350});$('dim').onclick=()=>{if(hold||inp(document.activeElement)){hold=0;document.activeElement?.blur?.();return}close()}}
+ let hold=0;$('dim').addEventListener('pointerdown',()=>{hold=inp(document.activeElement)||Date.now()-was<350});$('dim').onclick=()=>{if(hold||inp(document.activeElement)){hold=0;document.activeElement?.blur?.();return}close()};document.body.addEventListener('click',e=>{if(e.target==document.body&&app.classList.contains('sh'))$('dim').onclick()})}
 $('sheet').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT'&&e.target.id!='wv'){e.preventDefault();e.target.blur()}});
 {let y0=null,dy=0;const g=$('grab'),s=$('sheet');g.onpointerdown=e=>{y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId);s.style.transition='none'};g.onpointermove=e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);s.style.transform=`translateY(${dy}px)`};const up=()=>{if(y0==null)return;y0=null;s.style.transition='';if(dy>70||dy<4)close();else s.style.transform=''};g.onpointerup=up;g.onpointercancel=up;g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();close()}}}
 {let y0=null,x0=0,dy=0,on=0;const s=$('sheet');s.addEventListener('touchstart',e=>{on=0;dy=0;y0=e.touches.length==1&&s.scrollTop<=0&&!e.target.closest('input,#grab,#hb,#tape')?e.touches[0].clientY:null;x0=e.touches[0].clientX},{passive:true});
