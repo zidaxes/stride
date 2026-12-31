@@ -494,8 +494,8 @@ function settings(re){const pr=(k,v)=>`data-k="${k}" data-v="${v}" aria-pressed=
  const html=`<div class="top"><h2>Settings</h2><button type="button" class="rb g" id="sx" aria-label="Close settings">${X}</button></div>
 <section><h2>Color</h2><div class="sw">${COL.map(([a,b])=>`<button type="button" ${pr('color',a)}><i style="background:${{sage:'#bcd9b6',peach:'#f9c8a8',sky:'#b4d3f2',lilac:'#d3c6f0'}[a]}"></i>${b}</button>`).join('')}</div></section>
 <section><h2>You on the road</h2><div class="mk">${[['car','Car'],['scooter','Scooter'],['arrow','Arrow']].map(([a,b])=>`<button type="button" ${pr('mark',a)}><svg width="58" height="58" viewBox="${a=='arrow'?'-29 -29 58 58':'-46 -46 92 92'}" aria-hidden="true">${MM[a]}</svg>${b}</button>`).join('')}</div></section>
-<section><h2>Appearance</h2><div class="seg">${[['light','Light'],['dark','Dark'],['auto','Automatic']].map(([a,b])=>`<button type="button" ${pr('mode',a)}>${b}</button>`).join('')}</div></section><section><div class="kv" style="border:0;padding:0;align-items:center"><span>${LINK.url?S.test?'Connected to the test copy':'Connected to your sheet':'Not connected'}</span><button type="button" class="yes" id="rk" style="margin:0">Change key</button></div></section>`;if(re)$('sb').innerHTML=html;else open(html);app.classList.add('st');
- $('sx').onclick=close;$('rk').onclick=()=>{close();setup()};
+<section><h2>Appearance</h2><div class="seg">${[['light','Light'],['dark','Dark'],['auto','Automatic']].map(([a,b])=>`<button type="button" ${pr('mode',a)}>${b}</button>`).join('')}</div></section>`;if(re)$('sb').innerHTML=html;else open(html);app.classList.add('st');
+ $('sx').onclick=close;
  $('sb').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S[b.dataset.k]=b.dataset.v;save();theme();place(shown);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
 }
 
@@ -507,7 +507,7 @@ stops();theme();health();place(S.w);
 let lastW=0;const ro=new ResizeObserver(()=>{if(rs.clientWidth==lastW)return;const p=lastW?Math.round(pager.scrollLeft/lastW):0;lastW=rs.clientWidth;place(S.w);rs.scrollTop=spot(S.w);go(p,1);pill()});ro.observe(rs);
 // ---- start: show the last numbers at once, then refresh from the sheet ----
 let had=false;try{had=!!localStorage.getItem(KEY)}catch(e){}if(had)app.classList.remove('wait');setTimeout(()=>app.classList.remove('wait'),2500);
-$('toast').onclick=()=>{const k=$('tm').textContent.startsWith('The key');toast();k?setup():refresh()};
+$('toast').onclick=()=>{const k=$('tm').textContent.match(/^The (key|link)/);toast();k?setup():refresh()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LINK.url&&Date.now()-at0>12e4)refresh(1)});
 // ---- first start on a device ----
 const alone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,logo='<img src="icon-192.png" alt="">';
