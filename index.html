@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stride</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data: blob:; connect-src 'self' blob: data: https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Stride"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+:root{color-scheme:light;--bg:#fff;--ink:#1c1c1e;--sub:#6b6b70;--dash:#c2c2c7;--card:#f5f5f7;--line:#d1d1d6;--track:#e6e6ea;--opt:#fff;--seg:#fff;--btn:#ededf0;--halo:#fff;--glass:rgba(255,255,255,.6);--glass2:rgba(255,255,255,.94);--hi:rgba(255,255,255,.95);--edge:rgba(120,120,128,.3);--acc:#bcd9b6;--deep:#bcd9b6}
+:root.dk{color-scheme:dark;--bg:#000;--ink:#f2f2f4;--sub:#a1a1a8;--dash:#5c5c62;--card:#1c1c1e;--line:#3a3a3c;--track:#3a3a3c;--opt:#2c2c2e;--seg:#636366;--btn:#2c2c2e;--halo:#f2f2f4;--glass:rgba(48,48,52,.62);--glass2:rgba(38,38,42,.95);--hi:rgba(255,255,255,.3);--edge:rgba(235,235,245,.2)}
+.peach{--acc:#f9c8a8;--deep:#f9c8a8}.sky{--acc:#b4d3f2;--deep:#b4d3f2}.lilac{--acc:#d3c6f0;--deep:#d3c6f0}
+.dk{--deep:#58775a}.dk.peach{--deep:#8f6247}.dk.sky{--deep:#46698c}.dk.lilac{--deep:#6b5d91}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+body{color:var(--ink);font:17px/22px -apple-system,"SF Pro Text",system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+h1{margin:0;font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.4px}h2{margin:0 0 8px;font-size:20px;line-height:25px}
+#app{--top:calc(env(safe-area-inset-top,0px) + 18px);--bot:calc(env(safe-area-inset-bottom,0px) + 16px);position:relative;height:100%;max-width:430px;margin:0 auto;overflow:hidden}
+#pager{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#pager::-webkit-scrollbar,.pg::-webkit-scrollbar,.scr::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scroll-snap-stop:always;scrollbar-width:none;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
+#one{flex:0 0 100%;height:100%;position:relative;scroll-snap-align:start;scroll-snap-stop:always}#one .pg{width:100%}
+#road{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#road text{font-weight:600;font-size:20px;text-anchor:middle;fill:var(--ink)}#road .nx text{font-weight:700;font-size:30px}
+#w{position:relative;transform-origin:0 0}#me,#wt{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;transform-origin:0 0}#me svg{display:block;overflow:visible;margin:-60px 0 0 -60px}#wt{font-weight:700;font-size:30px;line-height:30px;white-space:nowrap}#wt b{font-weight:700;position:absolute;top:-15px;left:0}#wt.l b{left:auto;right:4px}
+#ov{position:absolute;inset:0;width:100%;height:100%;opacity:0;visibility:hidden;pointer-events:none}.pin #ov{visibility:visible}.pin .pg,.pin#app #pager{overflow:hidden}#app{transition:opacity .25s}#app.wait{opacity:0}.hid{display:none!important}
+#rs{touch-action:pan-x pan-y}.u{cursor:pointer;outline:none}.u:focus-visible .art{opacity:.55}.sh .u .art{opacity:1}.blob{opacity:0;transition:opacity .5s}.on .blob{opacity:1}.chk{opacity:0;transition:opacity .4s}.on .chk{opacity:1}
+.on .ring{stroke:var(--bg)}.pop .art{animation:pop .7s ease-out}.art{transform-box:fill-box;transform-origin:50% 100%}
+@keyframes pop{0%{transform:none}35%{transform:scale(1.18) rotate(-3deg)}65%{transform:scale(.96)}100%{transform:none}}
+#head{position:absolute;inset:0 0 auto;padding:var(--top) 20px 34px;text-align:left;background:linear-gradient(var(--bg) 74%,transparent);width:100%;pointer-events:none}
+#head button{pointer-events:auto;display:block;text-align:left}#head span{display:block;color:var(--sub);margin-top:2px}
+#bo{display:flex;flex-direction:column;padding:var(--top) 0 calc(var(--bot) + 70px)}.bh{padding:0 20px}.bh .sub{margin-top:2px}#bd{flex:1;min-height:0;width:100%;touch-action:pan-x pan-y}#bd .n{font-size:15px;fill:var(--sub)}#bd .v{font-size:28px;font-weight:700;fill:var(--ink);letter-spacing:-.3px}#bd .d{font-size:15px;fill:var(--sub)}#bd .z{opacity:0;transition:opacity .5s}#bd .has .z{opacity:1}#hp{padding:var(--top) 20px calc(var(--bot) + 96px);display:flex;flex-direction:column;gap:22px}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.rb{width:44px;height:44px;border-radius:22px;background:var(--acc);color:#1c1c1f;display:grid;place-items:center;flex:none}.rb.g{background:var(--btn);color:var(--ink)}
+.box{background:var(--card);border-radius:22px;padding:0 16px}.box>*+*{border-top:.5px solid var(--line)}
+.row{display:flex;width:100%;min-height:60px;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:9px 0}.row small,.sub{display:block;font-size:15px;line-height:20px;color:var(--sub)}.row .r{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--sub);flex:none}
+.lab{display:block;width:100%;text-align:left;padding:13px 0}.lab p{display:flex;justify-content:space-between;gap:12px;margin:0}.lab i{font-style:normal;font-size:15px;color:var(--sub)}.lab b{font-weight:600}
+.tr{position:relative;height:8px;border-radius:4px;background:var(--track);margin:9px 0 7px;display:block}.tr u{position:absolute;top:0;height:8px;border-radius:4px;background:var(--acc)}.tr s{position:absolute;top:-4px;width:16px;height:16px;border-radius:8px;margin-left:-8px;border:3px solid var(--ink);background:var(--bg)}.tr s.ok{background:var(--ink)}
+.lab em{font-style:normal;font-size:13px;line-height:18px;color:var(--sub)}.none{padding:18px 0;color:var(--sub)}
+.gl{background:var(--glass);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 8px 28px rgba(0,0,0,.16),inset 0 1px 1px var(--hi),inset 0 0 0 .5px var(--edge)}
+#bar{position:absolute;left:50%;bottom:var(--bot);width:302px;margin-left:-151px;height:60px;border-radius:30px;padding:4px;display:flex;transition:transform .3s,opacity .3s}
+#bar i{position:absolute;left:4px;top:4px;width:98px;height:52px;border-radius:26px;background:var(--deep);opacity:.92}
+#bar button{position:relative;flex:1;font-size:11px;line-height:14px;font-weight:600;border-radius:26px}#bar svg{display:block;margin:2px auto 1px}
+.busy #bar{transform:translateY(120px);opacity:0}
+#toast{position:absolute;left:20px;right:20px;bottom:calc(var(--bot) + 72px);border-radius:24px;padding:12px 18px;font-size:15px;line-height:20px;display:flex;gap:14px;align-items:center;justify-content:space-between;text-align:left;background:var(--glass2)}#toast b{flex:none}
+#dim{position:absolute;inset:0;background:rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .25s}.dk #dim{background:rgba(0,0,0,.45)}.sh #dim{opacity:1;pointer-events:auto}
+#app:not(.sh) #sheet{-webkit-backdrop-filter:none;backdrop-filter:none}#sheet{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0px)*.4 + 10px + var(--lift,0px));max-height:92%;overflow-y:auto;border-radius:38px;padding:0 24px 24px;background:var(--glass2);transform:translateY(115%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),bottom .28s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
+.sh #sheet{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),bottom .28s cubic-bezier(.2,.8,.2,1)}
+#grab{display:block;width:100%;height:32px;touch-action:none}#grab::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--sub);opacity:.6;margin:0 auto}
+#sheet h2{font-size:28px;line-height:34px;margin:0}.kv{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:.5px solid var(--edge)}.kv span:last-child{color:var(--sub);text-align:right}.dk .kv span:last-child,.dk #sheet .sub{color:#c0c0c6}:root:not(.dk) #sheet .sub,:root:not(.dk) .kv span:last-child{color:#4a4a50}
+.go:disabled{opacity:.5}.acts{display:flex;gap:10px}.found{border-bottom:.5px solid var(--edge);padding:12px 0}.found>div{display:flex;gap:10px;align-items:center;justify-content:space-between}.found input{margin:0!important;height:44px!important}.found .v{width:92px;flex:none;text-align:right}.found .n{flex:1}.found small{display:block;font-size:13px;line-height:18px;margin-top:4px;opacity:.75}.found .rm{width:44px;height:44px;display:grid;place-items:center;flex:none;margin-right:-12px}.found>div+div{min-height:0}.found.sus small{opacity:1;font-weight:600}.found.sus .v{border:2px solid #f2aca6!important;background:rgba(242,172,166,.3)!important}.yes{height:36px;padding:0 14px;border-radius:18px;background:var(--btn);font-size:14px;font-weight:600;margin-top:6px;flex:none}.yes[hidden]{display:none}.tip{background:var(--btn);border-radius:16px;padding:12px 14px;font-size:15px;line-height:20px;margin-top:12px}
+.go{width:100%;min-height:52px;border-radius:26px;background:var(--acc);color:#1c1c1f;font-weight:600;margin-top:16px}.go.g{background:var(--btn);color:var(--ink);margin-top:10px}
+label{display:block;font-size:15px;line-height:20px;color:var(--sub);margin-top:14px}#sheet:not(.x) label{color:inherit;opacity:.85}
+input:not([type=range]){display:block;width:100%;height:48px;border:.5px solid var(--line);border-radius:14px;background:var(--bg);padding:0 14px;margin-top:5px;font-size:17px;color:var(--ink)}input[type=date]{-webkit-appearance:none;appearance:none;display:flex!important;align-items:center;line-height:46px}input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;padding:0;height:46px;line-height:46px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:#b3261e;font-size:15px;line-height:20px;margin:10px 0 0}.dk .err{color:#ff9d94}.err:empty{display:none}
+.seg{display:flex;background:var(--card);border-radius:26px;padding:4px}#sheet .seg{background:var(--btn);margin-top:14px}.seg button{flex:1;height:44px;border-radius:22px;font-size:15px}.seg [aria-pressed=true]{background:var(--seg);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.14)}
+#sheet section{margin-top:22px}#sheet section h2{font-size:20px;line-height:25px;margin:0 0 8px}#sheet .sw,#sheet .mk{background:var(--btn)}.area{height:300px;margin-top:12px}#hb{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}#hn{font-size:17px}
+.ill{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ill button{background:var(--btn);border-radius:20px;border:3px solid transparent;font-size:15px;line-height:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.ill svg{fill:none;stroke:var(--ink);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.ill .f{fill:var(--acc);stroke:none;transform:translate(1.500px,1px)}.ill [aria-pressed=true]{border-color:var(--ink);font-weight:600}.ill input:not([type=range]){height:28px;margin:0;padding:0 8px;text-align:center;border-radius:9px;font-size:16px;width:110px}
+.lb #up{width:100%;height:114px;border-radius:22px;border:2px dashed var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}.lb+.since{margin-top:65px}
+.since{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px}.since label{margin:0}.since{min-height:44px}.dp{position:relative;display:block;height:44px;min-width:112px;padding:0 20px;border-radius:22px;background:var(--btn);text-align:center;line-height:44px}.dp b{font-size:17px;font-weight:600}.dp:focus-within{outline:2.500px solid var(--ink)}.dp input:not([type=range]){position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}.dp input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+#big{display:block;width:100%;text-align:center;margin:14px 0 6px;font-size:20px;line-height:56px}#big b{font-size:52px;letter-spacing:-1px;font-variant-numeric:tabular-nums}.tapew{position:relative;margin:0 -24px}#tape{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;background:var(--acc);border:solid #1c1c1f;border-width:2.500px 0;height:75px;touch-action:pan-x;-webkit-overflow-scrolling:touch}#tape::-webkit-scrollbar{display:none}#tape svg{display:block;padding:0 50%;box-sizing:content-box;stroke:#1c1c1f;stroke-width:1.600;stroke-linecap:round}#tape text{stroke:none;fill:#1c1c1f;font-size:11px;text-anchor:middle;opacity:.75}#tape .t{font-size:17px;font-weight:700;opacity:1}#tape .last{fill:#1c1c1f;stroke:none}.tapew i{position:absolute;left:50%;top:-9px;height:93px;width:4px;margin-left:-2px;border-radius:2px;background:#e5484d;pointer-events:none}
+.tr.fill{height:6px;margin:12px 0 9px}.tr.fill u{height:6px}.goals{margin:12px 0 14px}.goals b{display:block;font-size:34px;line-height:40px;letter-spacing:-.4px}.goals b small{font-size:20px;font-weight:600;letter-spacing:0}.tape{padding:13px 0 11px;border-bottom:.5px solid var(--edge)}.tape p{display:flex;justify-content:space-between;margin:0}.tape .tr{margin:12px 8px 8px;background:var(--line)}.tape .e{font-size:13px;line-height:18px}.sw{display:flex;justify-content:space-between;background:var(--card);border-radius:22px;padding:18px 20px 14px}.sw button{font-size:13px;line-height:18px}.sw i{display:block;width:50px;height:50px;border-radius:25px;margin:0 auto 6px;border:3px solid transparent;background:var(--acc)}.sw [aria-pressed=true] i{border-color:var(--ink)}.top #up{margin:-2px 0}#sheet .top{min-height:44px}#rg{float:right;font-weight:600}#sheet #sv{margin-top:5px}#sv button{height:40px}.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.tiles div{background:var(--btn);border-radius:20px;padding:12px 16px 13px}.tiles .w{grid-column:1/-1}.tiles span{display:block;font-size:15px;line-height:20px;opacity:.75}.tiles b{display:block;font-size:20px;line-height:26px}
+.mk{display:flex;gap:12px;background:var(--card);border-radius:22px;padding:12px}.mk button{flex:1;background:var(--opt);border:3px solid transparent;border-radius:18px;padding:12px 0 10px;font-size:15px}.mk svg{display:block;margin:0 auto 6px}.mk [aria-pressed=true]{border-color:var(--ink)}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#setup{position:absolute;inset:0;z-index:9;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 28px) 24px 40px}#setup img{width:76px;height:76px;border-radius:18px;display:block;margin-bottom:18px}#setup p:not(.err){margin:8px 0 0;color:var(--sub)}#setup ol{margin:18px 0 0;padding:0 0 0 22px}#setup li{margin:0 0 12px}#setup .go{margin-top:20px}
+</style>
+</head>
+<body>
+<div id="app" class="wait">
+<div id="pager">
+<section id="one" aria-label="Progress"><div class="pg" id="rs"><div id="w"><svg id="road" viewBox="0 0 390 3040" role="group" aria-label="Your progress road"></svg><div id="me"></div><div id="wt"><b></b></div></div></div><svg id="ov" aria-hidden="true"></svg><div id="head"><button type="button" id="home" aria-label="Go back to where I am"><h1 id="t1"></h1><span id="t2"></span></button></div></section>
+<section class="pg" id="bo" aria-label="Body"><div class="bh"><h1>Body</h1></div><svg id="bd" viewBox="0 0 390 590" role="group" aria-label="Your measurements"></svg></section>
+<section class="pg" id="two" aria-label="Health"><div id="hp"></div></section>
+</div>
+<nav id="bar" class="gl" aria-label="Pages"><i id="pill"></i>
+<button type="button" id="b0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21c-5-5 9-6 6-11-2-3-4-3-2-7"/><path d="M12 3h7l-2 2.5L19 8h-7"/></svg>Progress</button>
+<button type="button" id="b2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.600"/><path d="M5.500 11c4 1.200 9 1.200 13 0M9.500 11.600V15L8 21.500M14.500 11.600V15l1.500 6.500"/></svg>Body</button>
+<button type="button" id="b1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20C5 15 3 12 3 8.5A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500c0 3.500-2 6.500-9 11.500z"/></svg>Health</button></nav>
+<button type="button" id="toast" class="gl hid"><span id="tm"></span><b>Try again</b></button>
+<div id="setup" class="hid"></div><div id="dim"></div><div id="sheet" class="gl" role="dialog" aria-modal="true" aria-label="Details"><button type="button" id="grab" aria-label="Close"></button><div id="sb"></div></div>
+</div>
+<script>
+{
+const thin=(p,e=.1)=>{const n=p.length;if(n<4)return p;const k=new Uint8Array(n),st=[[0,n-1]];k[0]=k[n-1]=1;while(st.length){const[a,b]=st.pop(),[x,y]=p[a],u=p[b][0]-x,v=p[b][1]-y,l=Math.hypot(u,v);let m=0,t=0;for(let i=a+1;i<b;i++){const d=l>1e-6?Math.abs((p[i][0]-x)*v-(p[i][1]-y)*u)/l:Math.hypot(p[i][0]-x,p[i][1]-y);if(d>m){m=d;t=i}}if(m>e){k[t]=1;st.push([a,t],[t,b])}}return p.filter((_,i)=>k[i])};
+let sd=5;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+const INK='var(--ink)';
+const cat=(p)=>{const o=[],n=p.length,g=i=>p[Math.max(0,Math.min(n-1,i))];for(let i=0;i<n-1;i++){const[a,b,c,d]=[g(i-1),g(i),g(i+1),g(i+2)];for(let t=0;t<1;t+=.04)o.push(b.map((_,k)=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t**3)))}o.push(p[n-1]);return o};
+const len=p=>{let s=0;return p.map((q,i)=>s+=i?Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0)};
+const f=x=>x.toFixed(1),D=p=>D0(thin(p)),D0=p=>'M'+p.map(q=>f(q[0])+' '+f(q[1])).join('L');
+const sm=(p,k=9)=>{const L=len(p),T=L.at(-1);let q=[],j=0;for(let s=0;s<=T;s+=2){while(j<L.length-2&&L[j+1]<s)j++;const t=(s-L[j])/((L[j+1]-L[j])||1);q.push(p[j].map((v,i)=>v+(p[j+1][i]-v)*t))}q.push(p.at(-1));for(let n=0;n<3;n++)q=q.map((v,i)=>{const h=Math.min(k,i,q.length-1-i);return v.map((_,c)=>{let a=0;for(let u=-h;u<=h;u++)a+=q[i+u][c];return a/(2*h+1)})});return q};
+const dsh=(p,w,c)=>`<path d="${D([p[0],p[p.length>>1],p.at(-1)])}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const nrm=(p,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[-(b[1]-a[1])/l,(b[0]-a[0])/l]};
+function pen(p,w,c=INK,t0=14,t1=14){const L=len(p),T=L[L.length-1],a=R()*6,A=[],B=[];p.forEach((q,i)=>{const s=L[i],k=Math.min(1,.18+s/t0,.18+(T-s)/t1),h=w/2*k*(1+.22*Math.sin(a+s*.035)+.1*Math.sin(a*2+s*.11)),n=nrm(p,i),j=.5*Math.sin(a*3+s*.05);A.push([q[0]+n[0]*(h+j),q[1]+n[1]*(h+j)]);B.unshift([q[0]-n[0]*(h-j),q[1]-n[1]*(h-j)])});return`<path d="${D([...A,...B])}Z" fill="${c}"/>`}
+const flag=(x,y,k=1)=>{const P=a=>a.map(([u,v])=>[x+u*k,y+v*k]),top=cat(P([[0,-50],[12,-54],[26,-48],[42,-52]])),s=h=>top.map(([a,b])=>[a,b+h*k]);const band=(a,b,c)=>`<path d="${D([...s(a),...s(b).reverse()])}Z" fill="${c}"/>`;
+ return band(0,7,'#dc7a72')+band(7,21,'#f4d583')+band(21,28,'#dc7a72')+pen(top,1.8*k**.5)+pen(s(28),1.8*k**.5)+pen([s(0).at(-1),s(28).at(-1)],1.8*k**.5,INK,3,3)+pen(cat(P([[0,-55],[.6,-28],[0,0]])),2.8*k**.5,INK,4,4)};
+
+const raw=[[160,2880],[104,2770],[128,2650],[262,2530],[302,2420],[272,2300],[138,2060],[92,1900],[130,1770],[264,1625],[302,1500],[264,1375],[130,1225],[92,1100],[130,975],[264,825],[302,700],[268,585],[208,470],[195,352]];
+const c=sm(cat(raw),16),Wd=29,L=len(c);
+const near=(x,y)=>c.reduce((b,q,i)=>{const d=Math.hypot(q[0]-x,q[1]-y);return d<b[0]?[d,i]:b},[1e9,0])[1];
+const side=(p,k)=>p.map((q,i)=>{const n=nrm(p,i);return[q[0]+n[0]*k,q[1]+n[1]*k]});
+const wobl=p=>{const l=len(p);return p.map((q,i)=>[q[0]+1.3*Math.sin(l[i]*.021)+.6*Math.sin(l[i]*.067+1),q[1]+1.2*Math.cos(l[i]*.024)+.5*Math.sin(l[i]*.058)])};
+function sagrada(x,y,k){let o='';const P=a=>a.map(([u,v])=>[x+u*k,y-v*k]);
+ const sh=(a,w=1.7)=>{const q=P(a);return`<path d="${D(q)}Z" fill="var(--bg)"/>`+pen(q,w,INK,4,4)};
+ const tower=(u,h,w)=>{const L=[],R=[];for(let t=0;t<=1.001;t+=.05){const hw=w*(t<.45?1-.12*t:.946*Math.sqrt(Math.max(0,1-((t-.45)/.55)**1.7))+.02);L.push([u-hw,h*t]);R.unshift([u+hw,h*t])}
+  let s=sh([...L,...R]);for(let t=.3;t<.86;t+=.075){const hw=w*(t<.45?.9:.85*Math.sqrt(1-((t-.45)/.55)**1.7));for(const m of hw>4?[-.5,0,.5]:[0])s+=dsh(P([[u+m*hw*1.1,h*t],[u+m*hw*1.1,h*t+3],[u+m*hw*1.1,h*(t+.036)]]),1.15*k,INK)}
+  s+=pen(P([[u,h],[u,h+7]]),1.6,INK,1,1)+`<circle cx="${f(x+u*k)}" cy="${f(y-(h+8)*k)}" r="${f(2.3*k)}" fill="${INK}"/>`;return s};
+ // central tower with its cross
+ o+=sh([[-15,60],[-14,130],[-10,165],[-4,186],[0,192],[4,186],[10,165],[14,130],[15,60]]);for(const u of[-6,0,6])o+=pen(P([[u*1.25,120],[u*.9,155],[u*.25,182]]),1);
+ o+=pen(P([[0,191],[0,212]]),2.4,INK,1,1)+pen(P([[-6,204],[6,204]]),2.4,INK,1,1);
+ o+=tower(-17,146,8.5)+tower(17,146,8.5)+tower(-39,122,8.5)+tower(39,122,8.5);
+ // facade: three gabled doorways
+ for(const[u,w,h]of[[-34,17,46],[34,17,46],[0,20,64]]){o+=sh([[u-w,0],[u-w,h*.5],[u-w*.45,h*.8],[u,h],[u+w*.45,h*.8],[u+w,h*.5],[u+w,0]]);
+  const A=[];for(let a=0;a<=1.001;a+=.1)A.push([u-w*.52+w*1.04*a,h*.34+h*.24*Math.sin(Math.PI*a)**.8]);o+=`<path d="${D(P([[u-w*.52,0],...A,[u+w*.52,0]]))}Z" fill="${INK}"/>`;}
+ return o+pen(P([[-72,0],[-20,-.6],[30,.5],[74,0]]),2)}
+
+const SK={
+tower:(P,l)=>l([[-36,0],[38,0]],2.2)+l([[-19,0],[-19,-60],[-24,-116]],2.6)+l([[19,0],[19,-60],[24,-116]],2.6)+l(cat([[-24,-116],[-16,-88],[0,-74],[16,-88],[24,-116]]),2.6)+l([[-22,-105],[22,-105]],4)+[-9,0,9].map(u=>l([[u,-4],[u,-66]],1.3)).join(''),
+tread:(P,l)=>l([[-50,0],[22,-14],[44,-7],[-26,10],[-50,0]],2.6)+l([[-50,0],[-50,7],[-26,17],[-26,10]],2.4)+l([[-26,17],[44,0],[44,-7]],2.4)+l([[-36,1],[24,-11]],1.4)+l([[22,-14],[25,-66]],2.8)+l([[44,-7],[47,-60]],2.8)+l([[22,-72],[50,-64],[48,-55],[21,-63],[22,-72]],2.8)+l([[24,-46],[0,-41]],2.6)+l([[46,-40],[22,-34]],2.6),
+moon:(P,l)=>l(cat([[-6,-82],[-34,-78],[-48,-52],[-38,-24],[-12,-14],[8,-24]]),2.6)+l(cat([[-6,-82],[-22,-66],[-24,-44],[-12,-28],[8,-24]]),2.4)+l([[26,-84],[26,-68]],1.6)+l([[26,-68],[14,-55],[38,-55],[26,-68]],2.2)+l([[14,-55],[10,-34],[17,-16],[35,-16],[42,-34],[38,-55]],2.4)+l([[26,-54],[26,-17]],1.3)+l([[11,-34],[41,-34]],1.3)+l([[14,-10],[38,-10]],2.6),
+shoe:(P,l)=>l(cat([[-44,-40],[-34,-34],[-22,-37],[-14,-46],[-4,-44],[10,-26],[34,-20],[46,-10],[46,-4]]),2.6)+l(cat([[-44,-40],[-48,-24],[-47,-6]]),2.6)+l(cat([[-48,-6],[-20,-7],[0,-10],[46,-4]]),2)+l(cat([[-48,-6],[-47,3],[-10,2],[40,4],[47,-4]]),2.6)+l([[-6,-30],[4,-36]],1.8)+l([[1,-23],[11,-29]],1.8)+l([[8,-17],[18,-24]],1.8)+l(cat([[-38,-12],[-24,-16],[-12,-28]]),1.4),
+watch:(P,l)=>l(cat(Array.from({length:14},(_,i)=>[33*Math.sin(i*.4833),-38-33*Math.cos(i*.4833)])),2.8)+l([[-6,-80],[6,-80]],4.5)+l([[0,-79],[0,-72]],2.6)+l([[25,-66],[31,-72]],3.4)+l([[0,-38],[14,-56]],2.6)+[0,1,2,3].map(i=>{const a=i*Math.PI/2;return l([[27*Math.sin(a),-38-27*Math.cos(a)],[22*Math.sin(a),-38-22*Math.cos(a)]],1.8)}).join(''),
+bag:(P,l)=>l(cat([[-38,-48],[-40,-26],[-38,-4],[0,-2],[38,-4],[40,-26],[38,-48],[0,-50],[-38,-48]]),2.6)+l([[-13,-50],[-13,-64],[13,-64],[13,-50]],2.6)+l([[-22,-49],[-22,-3]],1.8)+l([[22,-49],[22,-3]],1.8)+l([[-26,-1],[-26,5]],4)+l([[26,-1],[26,5]],4)+l(cat([[-8,-26],[0,-33],[8,-26],[0,-19],[-8,-26]]),1.6)};
+
+const BL={tower:[[[-22,2],[-20,-60],[-25,-110],[-16,-88],[0,-73],[16,-88],[25,-110],[20,-60],[22,2]]],tread:[[[-50,2],[22,-14],[25,-68],[50,-62],[45,2],[-24,18]]],moon:[[[-6,-82],[-34,-78],[-48,-52],[-38,-24],[-12,-14],[8,-24],[-12,-28],[-24,-44],[-22,-66]],[[14,-55],[10,-34],[17,-16],[35,-16],[42,-34],[38,-55],[26,-68]]],shoe:[[[-44,-40],[-34,-34],[-22,-37],[-14,-46],[-4,-44],[10,-26],[34,-20],[46,-10],[47,2],[-47,3],[-48,-24]]],watch:[Array.from({length:16},(_,i)=>[33*Math.sin(i*.3927),-38-33*Math.cos(i*.3927)])],bag:[[[-38,-48],[-40,-26],[-38,-4],[38,-4],[40,-26],[38,-48]]]};
+const sk=(k,x,y,z=1)=>{const g=([u,v])=>[x+u*z,y+v*z],l=(p,w)=>pen(p.flatMap((q,i)=>i?Array.from({length:6},(_,j)=>p[i-1].map((a,k)=>a+(q[k]-a)*(j+1)/6)):[q]).map(g),w*1.1,INK,1.3,1.3);return`<g class="blob">`+BL[k].map(b=>`<path d="${D(b.map(([u,v])=>g([u+5,v+4])))}Z" fill="var(--deep)" stroke="var(--deep)" stroke-width="5" stroke-linejoin="round"/>`).join('')+'</g>'+SK[k](null,l)};
+function nflag(x,y){const top=cat([[x,y-62],[x+15,y-66],[x+31,y-59],[x+48,y-63]]),b=top.map(([a,v])=>[a,v+31]);return`<path d="${D([...top,...[...b].reverse()])}Z" fill="var(--acc)"/>`+pen(top,2.2,INK,3,3)+pen(top.map(([a,v])=>[a,v+31]),2.2,INK,3,3)+pen([top.at(-1),[top.at(-1)[0],top.at(-1)[1]+31]],2.2,INK,2,2)+pen([[x,y-68],[x+.6,y-34],[x,y-3]],4,INK,4,4)}
+const e=(d,fill,w=2.4)=>`<path d="${d}" fill="${fill}" stroke="#1c1c1f" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const halo=d=>`<path d="${d}" fill="var(--halo)" stroke="var(--halo)" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`;
+const IK='#1c1c1f';
+const carB='M-12-38Q0-43 12-38Q17-35 17-24L18-6L17 26Q17 36 11 38Q0 41-11 38Q-17 36-17 26L-18-6L-17-24Q-17-35-12-38Z';
+const sc='M0-34Q8-34 8-26L10-14Q14-8 13 2L12 6Q17 14 15 26Q12 38 0 38Q-12 38-15 26Q-17 14-12 6L-13 2Q-14-8-10-14L-8-26Q-8-34 0-34Z';
+const MM={
+car:halo(carB)+[[-19,-27],[14,-27],[-19,16],[14,16]].map(([x,y])=>`<rect x="${x}" y="${y}" width="5" height="13" rx="2" fill="${IK}"/>`).join('')+e('M-17-9L-23-12M17-9L23-12','none',3)+e(carB,'var(--acc)')+e('M-13-12Q0-19 13-12L11-5Q0-10-11-5Z','#ffffff',2)+e('M-12-3Q0-8 12-3L12 20Q0 24-12 20Z',IK,2)+e('M-9.500 5Q-5.500 2-1.500 5V15Q-5.500 18-9.500 15Z','#ffffff',1.6)+e('M1.500 5Q5.500 2 9.500 5V15Q5.500 18 1.500 15Z','#ffffff',1.6)+`<circle cx="-5.500" cy="0" r="3.200" fill="none" stroke="#ffffff" stroke-width="1.500"/>`+e('M-6-34L-5-19M6-34L5-19','none',1.4)+e('M-10 27Q0 30 10 27','none',1.6)+`<ellipse cx="-10.500" cy="-35" rx="3" ry="2" fill="#ffffff" stroke="${IK}" stroke-width="1.400"/><ellipse cx="10.500" cy="-35" rx="3" ry="2" fill="#ffffff" stroke="${IK}" stroke-width="1.400"/>`,
+scooter:halo(sc)+halo('M-20-18L20-18')+e('M-3-42Q0-44 3-42V-26H-3Z',IK,2)+e(sc,'var(--acc)')+e('M-21-17Q0-25 21-17','none',4)+e('M-19-19L-23-27M19-19L23-27','none',1.6)+`<circle cx="-23.500" cy="-28.500" r="3" fill="#ffffff" stroke="${IK}" stroke-width="1.600"/><circle cx="23.500" cy="-28.500" r="3" fill="#ffffff" stroke="${IK}" stroke-width="1.600"/><circle cx="0" cy="-27" r="4" fill="#ffffff" stroke="${IK}" stroke-width="1.800"/>`+e('M-8-9H8V2H-8Z','#ffffff',1.8)+e('M-8 9Q0 4 8 9L8 24Q0 31-8 24Z',IK,2),
+arrow:`<circle r="25" fill="var(--halo)"/><circle r="22" fill="var(--acc)"/>`+e('M0-11L8.500 8.500Q0 3.500-8.500 8.500Z',IK,3)};
+
+// ---- stops: these are only the first drawing; the sheet's milestones replace the numbers ----
+let START=100;
+const STOPS=[
+ {kg:95,date:'',waist:0,cardio:'',art:'tread',x:102,y:2428,at:[302,2420],dy:46},
+ {kg:90,date:'',waist:0,cardio:'',art:'moon',x:284,y:1938,at:[92,1900],dy:20},
+ {kg:85,date:'',waist:0,cardio:'',art:'shoe',x:102,y:1508,at:[302,1500],dy:32},
+ {kg:80,date:'',waist:0,cardio:'',art:'watch',x:284,y:1122,at:[92,1100],dy:34},
+ {kg:75,date:'',waist:0,cardio:'',art:'bag',x:102,y:718,at:[302,700],dy:34},
+ {kg:70,date:'',waist:0,cardio:'',end:1}];
+const DEST={name:'Spain'}; // change the name, and sagrada()/flag() below, to switch trips
+
+const FRESH=()=>({w:START,wt:null,waist:null,color:'sage',mark:'car',mode:'auto',alias:{},start:null,begin:null,test:false,stops:null,items:[]});
+const KEY='stride-pwa';let S=FRESH();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.items)&&isFinite(o.w))S={...S,...o};if(S.start)START=S.start}catch(e){}
+let dirty=false;const push=async()=>{if(!LINK.url)return;const sent=JSON.stringify(prefs());try{await ask({op:'prefs',prefs:prefs()});if(JSON.stringify(prefs())==sent){dirty=false;S.dirty=false;keep()}}catch(e){}},prefs=()=>({color:S.color,mark:S.mark,mode:S.mode,alias:{...S.alias}});
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let saveT=0;const save=()=>{dirty=S.dirty=true;keep();clearTimeout(saveT);saveT=setTimeout(()=>{saveT=0;push()},600)};
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const n1=x=>(Math.round(x*10)/10).toFixed(1),num=s=>{const t=String(s).trim().replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/[,٫]/,'.');return /^\d+(\.\d+)?$/.test(t)?+t:NaN};
+
+// ---- road ----
+const I0=26,KN=[[START,I0],...STOPS.map(s=>[s.kg,s.end?near(200,412):near(...s.at)])];
+const pt=kg=>{if(kg>=START)return I0;for(let i=1;i<KN.length;i++)if(kg>=KN[i][0]){const[a,b]=[KN[i-1],KN[i]];return Math.round(a[1]+(b[1]-a[1])*(a[0]-kg)/(a[0]-b[0]))}return KN.at(-1)[1]};
+const eL=wobl(side(c,Wd)),eR=wobl(side(c,-Wd)),fL=wobl(side(c,Wd+1.4)),fR=wobl(side(c,-Wd-1.4));
+const unit=(k,x,y,dy,t,i,z)=>`<g class="u" id="u${i}" data-i="${i}" data-b="${y+dy+6}" ${i<0?'':`role="button" tabindex="0" aria-label="${t} kilos, see goals"`}><rect x="${x-62}" y="${y-100}" width="124" height="${dy+112}" fill="transparent"/><g class="art">${sk(k,x,y,z)}</g><text x="${x}" y="${y+dy}">${t}</text></g>`;
+$('road').innerHTML=pen(eL,2.6,INK,6,30)+pen(eR,2.6,INK,6,30)+'<g id="done" fill="var(--ink)"></g><path id="tail" fill="var(--ink)"/><g id="dash"></g>'
+ +STOPS.filter(s=>!s.end).map((s,i)=>{const[x,y]=c[KN[i+1][1]];return`<g class="u" id="r${i}" data-i="${i}"><circle cx="${f(x)}" cy="${f(y)}" r="30" fill="transparent"/><circle class="ring" cx="${f(x)}" cy="${f(y)}" r="11" fill="var(--bg)" stroke="var(--ink)" stroke-width="3.2"/><path class="chk" d="M${f(x-4.5)} ${f(y)}l3.3 3.500 6-7" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`}).join('')
+ +'<g id="fl" class="u"></g>'+unit('tower',296,2850,34,'Start',-1,.95)+STOPS.filter(s=>!s.end).map((s,i)=>unit(s.art,s.x,s.y,s.dy,s.kg,i,1)).join('')
+ +`<g class="u" id="u5" data-i="5" data-b="380" role="button" tabindex="0" aria-label="${DEST.name}, see goals"><rect x="110" y="150" width="250" height="240" fill="transparent"/><g class="art">${sagrada(195,346,.86)+flag(292,346,1.25)}</g><text x="304" y="382"></text></g>`;
+$('u-1').classList.add('on');
+// the finished road is pre-cut into pieces, so moving the car only redraws the last piece
+const CH=16,quad=(a,b)=>D([...fL.slice(a,b+1),...fR.slice(a,b+1).reverse()])+'Z',DN=[];{let h='';for(let a=0;a+CH<c.length;a+=CH)h+=`<path class="hid" d="${quad(a,Math.min(c.length-1,a+CH+1))}"/>`;$('done').innerHTML=h;DN.push(...$('done').children)}
+const DS=[];{let h='';for(let k=10;k<L.at(-1)-24;k+=38){const m=L.findIndex(v=>v>=k),n=L.findIndex(v=>v>=k+18);DS.push({k,s:-1});h+=dsh([c[m],c[(m+n)>>1],c[n]],3.2,'var(--dash)')}$('dash').innerHTML=h;[...$('dash').children].forEach((e,i)=>DS[i].e=e)}
+const txt=(e,v)=>{if(e.textContent!=v)e.textContent=v};let dn=0,mkNow='';
+const rs=$('rs'),k=()=>rs.clientWidth/390;let shown=null,nextI=-2;
+const nextOf=w=>STOPS.findIndex(s=>w>s.kg+1e-9);
+function place(w,celebrate){
+ const i=pt(w),q=c[i],a=c[Math.max(0,i-14)],b=c[Math.min(c.length-1,i+14)],h=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI+90;
+ const z=k(),full=Math.floor(i/CH);while(dn<Math.min(full,DN.length))DN[dn++].classList.remove('hid');while(dn>full)DN[--dn].classList.add('hid');
+ $('tail').setAttribute('d',i>full*CH?quad(full*CH,i):'');
+ DS.forEach(o=>{const t=Math.abs(o.k+9-L[i])<44?0:o.k<L[i]?1:2;if(t!=o.s){o.s=t;o.e.style.display=t?'':'none';o.e.setAttribute('stroke',t==1?'var(--bg)':'var(--dash)')}});
+ if(mkNow!=S.mark){mkNow=S.mark;$('me').innerHTML=`<svg width="120" height="120" viewBox="-60 -60 120 120"><g transform="scale(${mkNow=='arrow'?1:1.16})">${MM[mkNow]}</g></svg>`}
+ $('me').style.transform=`translate(${f(q[0]*z)}px,${f(q[1]*z)}px) rotate(${f(h)}deg) scale(${z})`;
+ const n=nrm(c,i),sg=(q[0]>195||q[1]>2700?-1:1)*(n[0]<0?-1:1),x=q[0]+n[0]*sg*(Wd+18),y=q[1]+n[1]*sg*(Wd+18),t=$('wt');t.classList.toggle('l',n[0]*sg<0);t.style.transform=`translate(${f(x*z)}px,${f(y*z)}px) scale(${z})`;txt(t.firstChild,w<=STOPS.at(-1).kg?'':n1(w));
+ const nx=nextOf(w);STOPS.forEach((s,j)=>{const on=w<=s.kg+1e-9;[$('u'+j),$('r'+j)].forEach(g=>{if(!g)return;if(on&&!g.classList.contains('on')&&celebrate&&g.id[0]=='u'){g.classList.add('pop');setTimeout(()=>g.classList.remove('pop'),800)}g.classList.toggle('on',on)});$('u'+j).classList.toggle('nx',j==nx&&j<5)});
+ if(nx!=nextI){nextI=nx;const p=nx>=0&&nx<5?c[KN[nx+1][1]]:null;$('fl').innerHTML=p?nflag(p[0],p[1]):'';$('fl').dataset.i=nx}
+ if(nx<0){txt($('t1'),'You made it');txt($('t2'),DEST.name+`, ${STOPS.at(-1).kg} kg`)}else{txt($('t1'),n1(w-STOPS[nx].kg)+' kg to go');txt($('t2'),`Next stop: ${STOPS[nx].end?DEST.name+', '+STOPS[nx].kg:STOPS[nx].kg} by ${STOPS[nx].date}`)}
+ shown=w;if(!S.wt&&w==START)head()}
+const head=()=>{if(S.wt)return;if(at0)txt($('t2'),'Waiting for your first weigh-in');else{txt($('t1'),'Stride');txt($('t2'),failed?'Not connected yet':'Getting your numbers')}};
+function stops(){if(!S.stops)return;STOPS.forEach((o,i)=>{const m=S.stops[i];Object.assign(o,{kg:m.kg,waist:m.waist,cardio:m.cardio,date:new Date(m.t).toLocaleDateString('en-GB',{day:'numeric',month:'long'})});KN[i+1][0]=m.kg;const g=$('u'+i);txt(g.querySelector('text'),m.kg);g.setAttribute('aria-label',`${o.end?DEST.name+', ':''}${m.kg} kilos, see goals`)});nextI=-2}
+const spot=w=>{const s=k(),h=rs.clientHeight,y=c[pt(w)][1]*s,nx=nextOf(w),a=y-h*.68;return Math.max(0,nx<0||nx>4?a:Math.max(y-h+150,Math.min(a,(STOPS[nx].y-112)*s-$('head').offsetHeight+24)))};
+let raf=0;function drive(to){cancelAnimationFrame(raf);const a=shown;if(a==null||calm()||a==to){place(to);rs.scrollTop=spot(to);return}
+ const T=Math.min(3200,900+Math.abs(to-a)*450),t0=performance.now();const step=t=>{const p=Math.min(1,Math.max(0,(t-t0)/T)),e2=p<.5?2*p*p:1-(-2*p+2)**2/2;place(p<1?a+(to-a)*e2:to,1);const g=spot(shown);pos=Math.abs(g-pos)<1?g:pos+(g-pos)*.14;rs.scrollTop=pos;raf=p<1||pos!=g?requestAnimationFrame(step):0};let pos=rs.scrollTop;raf=requestAnimationFrame(step)}
+['touchstart','wheel'].forEach(v=>rs.addEventListener(v,()=>{if(raf){cancelAnimationFrame(raf);raf=0}},{passive:true}));
+const app=$('app');
+// ---- pinch in: the whole road; let go: back to the same spot ----
+let P=null,praf=0;const SKC=STOPS.map(o=>o.end?'':sk(o.art,0,0)),TW=sk('tower',0,0),SG=sagrada(0,0,.86)+flag(97,0,1.25);
+function overview(){const H=$('one').clientHeight,z=k(),W=390,h=H/z,top=$('head').offsetHeight/z+72,bot=h-(H-$('bar').offsetTop)/z-34,X=x=>195+(x-195)*.66,Y=y=>top+(y-346)/(2880-346)*(bot-top),i=pt(shown),pl=(a,b)=>{const o=[];for(let j=a;j<b;j+=6)o.push(c[j]);o.push(c[b]);return D(o.map(([x,y])=>[X(x),Y(y)]))},ln=(d,w,q)=>`<path d="${d}" fill="none" stroke="${q}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,all=pl(0,c.length-1);
+ const at=(x,y,g,on,q=.5)=>`<g class="${on?'on':''}" transform="translate(${f(X(x))} ${f(Y(y))}) scale(${q})">${g}</g>`,a=c[Math.max(0,i-14)],b=c[Math.min(c.length-1,i+14)],hd=Math.atan2(Y(b[1])-Y(a[1]),X(b[0])-X(a[0]))*180/Math.PI+90,q=c[i],nx=nextOf(shown);
+ let g=ln(all,21,INK)+ln(all,16.5,'var(--bg)')+(i>I0?ln(pl(0,i),21,INK):'');
+ STOPS.forEach((o,j)=>{if(o.end)return;const p=c[KN[j+1][1]],on=shown<=o.kg+1e-9;g+=`<circle cx="${f(X(p[0]))}" cy="${f(Y(p[1]))}" r="5" fill="var(--bg)" stroke="${on?'var(--bg)':INK}" stroke-width="2.2"/>`+(j==nx?`<g transform="translate(${f(X(p[0]))} ${f(Y(p[1]))}) scale(.62)">${nflag(0,0)}</g>`:'')+at(o.x,p[1]+70,SKC[j],on)});
+ g+=at(296,2850,TW,1,.46)+at(195,346,SG,1,.44)+`<g transform="translate(${f(X(q[0]))} ${f(Y(q[1]))}) rotate(${f(hd)}) scale(${S.mark=='arrow'?.6:.58})">${MM[S.mark]}</g>`;
+ $('ov').setAttribute('viewBox',`0 0 390 ${f(h)}`);$('ov').innerHTML=g;return[X(q[0])*z,Y(q[1])*z]}
+const cl=x=>Math.max(0,Math.min(1,x));
+function zoom(p){P.p=p;if(rs.scrollTop!=P.v)rs.scrollTop=P.v;const w=$('w'),o=$('ov'),s=1-.6*p;w.style.transform=`scale(${s})`;w.style.opacity=1-cl((p-.2)/.4);o.style.opacity=cl((p-.25)/.4);o.style.transform=`scale(${1+(1-p)*.9})`}
+const gap=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+rs.addEventListener('touchstart',e=>{if(e.touches.length!=2)return;cancelAnimationFrame(praf);if(P){P.d=gap(e)/(1-P.p*.55);return}
+ const o=overview(),q=c[pt(shown)],z=k(),v=rs.scrollTop;P={d:gap(e),p:0,v};$('w').style.transformOrigin=`${q[0]*z}px ${Math.max(v,Math.min(v+rs.clientHeight,q[1]*z))}px`;$('ov').style.transformOrigin=`${o[0]}px ${o[1]}px`;app.classList.add('pin');zoom(0)},{passive:true});
+rs.addEventListener('touchmove',e=>{if(!P||e.touches.length<2)return;const p=cl((1-gap(e)/P.d)/.55);cancelAnimationFrame(praf);praf=requestAnimationFrame(()=>P&&zoom(p))},{passive:true});
+const letgo=e=>{if(!P||e.touches.length>1)return;cancelAnimationFrame(praf);const a=P.p,t0=performance.now(),T=calm()?1:340;const st=t=>{const u=cl((t-t0)/T);zoom(a*(1-u)**3);if(u<1)praf=requestAnimationFrame(st);else{P=null;app.classList.remove('pin');['transform','opacity'].forEach(n=>$('w').style[n]=$('ov').style[n]='')}};praf=requestAnimationFrame(st)};
+rs.addEventListener('touchend',letgo);rs.addEventListener('touchcancel',letgo);
+$('home').onclick=()=>{if(shown!=S.w){place(S.w)}if(Date.now()-at0>3e4)refresh();rs.scrollTo({top:spot(S.w),behavior:calm()?'auto':'smooth'})};
+
+// ---- sheets ----
+const busy=()=>app.classList.toggle('busy',app.classList.contains('sh')||app.classList.contains('st'));let back=null;
+function open(html){back=document.activeElement;$('sb').innerHTML=html;$('sheet').scrollTop=0;$('sheet').style.transform='';app.classList.add('sh');busy()}
+function close(){$('sheet').style.removeProperty('--lift');app.classList.remove('sh','st');$('sheet').style.transform='';busy();document.activeElement?.blur?.();back?.focus?.({preventScroll:true})}
+{let was=0;const inp=a=>a?.tagName=='INPUT'&&$('sheet').contains(a);$('sheet').addEventListener('focusout',e=>{if(inp(e.target))was=Date.now()});
+ let hold=0;$('dim').addEventListener('pointerdown',()=>{hold=inp(document.activeElement)||Date.now()-was<350});$('dim').onclick=()=>{if(hold||inp(document.activeElement)){hold=0;document.activeElement?.blur?.();return}close()}}
+$('sheet').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT'&&e.target.id!='wv'){e.preventDefault();e.target.blur()}});
+{let y0=null,dy=0;const g=$('grab'),s=$('sheet');g.onpointerdown=e=>{y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId);s.style.transition='none'};g.onpointermove=e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);s.style.transform=`translateY(${dy}px)`};const up=()=>{if(y0==null)return;y0=null;s.style.transition='';if(dy>70||dy<4)close();else s.style.transform=''};g.onpointerup=up;g.onpointercancel=up;g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();close()}}}
+{let y0=null,x0=0,dy=0,on=0;const s=$('sheet');s.addEventListener('touchstart',e=>{on=0;dy=0;y0=e.touches.length==1&&s.scrollTop<=0&&!e.target.closest('input,#grab,#hb,#tape')?e.touches[0].clientY:null;x0=e.touches[0].clientX},{passive:true});
+ s.addEventListener('touchmove',e=>{if(y0==null)return;const d=e.touches[0].clientY-y0;if(!on){if(Math.abs(d)<8&&Math.abs(e.touches[0].clientX-x0)<8)return;if(d<=0||Math.abs(e.touches[0].clientX-x0)>d){y0=null;return}on=1;s.style.transition='none'}if(e.cancelable)e.preventDefault();dy=Math.max(0,d-8);s.style.transform=`translateY(${dy}px)`},{passive:false});
+ const up=()=>{if(!on){y0=null;return}on=0;y0=null;s.style.transition='';if(dy>80)close();else s.style.transform=''};s.addEventListener('touchend',up);s.addEventListener('touchcancel',up)}
+addEventListener('keydown',e=>{if(e.key=='Escape'){if(app.classList.contains('sh'))close()}});
+function stop(i){const s=STOPS[i];if(!s)return;const on=S.w<=s.kg+1e-9;
+const kl=on?'Reached':n1(S.w-s.kg)+' kg to go',kq=cl((START-S.w)/(START-s.kg))*100;
+ const T0=Math.max(Date.now(),S.begin||0),left=S.stops?Math.ceil((S.stops[i].t-Date.now())/864e5):null,wk=S.stops?(S.stops[i].t-T0)/6048e5:0,need=wk>0?(S.w-s.kg)/wk:9,pace=on||left==null?'':left<1||need>.9?'Running late':n1(need)+' kg';
+ const A=`<h2>${s.end?DEST.name+', ':''}${s.date}</h2><div class="sub">${on?'Reached':left>1?left+' days left':left==1?'1 day left':left==0?'Today':''}</div><div class="goals"><b>${s.kg} <small>kg</small></b><span class="tr fill"><u style="left:0;width:max(6px,${kq}%)"></u></span><div class="sub">${kl}</div></div><div class="tiles"><div${pace?'':' class="w"'}><span>Waist</span><b>${s.waist} cm</b></div>${pace?`<div><span>Weekly pace</span><b>${pace}</b></div>`:''}<div class="w"><span>Cardio</span><b>${s.cardio}</b></div></div>`;
+ open(A)}
+// ---- body: one neutral outline, never changes; measured parts get colour ----
+const BODY=(()=>{const M=p=>p.map(([x,y])=>[-x,y]),P=p=>cat(p),ln=(p,w=3.4)=>pen(P(p),w,INK,3,3),both=(p,w)=>ln(p,w)+ln(M(p),w);
+const head=[[0,4],[15,8],[23,23],[23,40],[17,56],[7,65],[0,66]];
+const arm=[[13,58],[14,73],[25,83],[46,89],[67,96],[82,111],[88,133],[91,160],[90,184],[92,206],[95,230],[91,258],[86,280],[91,298],[89,316],[82,325],[75,317],[73,300],[75,282],[74,258],[72,232],[70,208],[67,182],[60,152],[55,134]];
+const tor=[[54,134],[54,160],[49,190],[43,216],[42,236],[46,258],[51,276]];
+const leg=[[54,350],[50,385],[45,412],[44,432],[48,456],[46,484],[37,520],[34,540],[42,554],[38,561],[18,560],[17,546],[19,522],[18,488],[14,458],[15,432],[16,410],[12,380],[8,352]];
+const short=[[45,258],[52,276],[58,306],[60,346],[34,351],[6,350],[0,314]];
+const fillS=p=>`<path d="${D(P(p))}Z"/>`,sym=p=>fillS(p)+fillS(M(p));
+const Z={shoulders:sym([[47,91],[67,98],[82,113],[87,134],[74,140],[59,128],[51,110],[47,91]]),
+waist:fillS([[-49,196],[-43,218],[-42,238],[-44,250],[0,254],[44,250],[42,238],[43,218],[49,196],[0,200],[-49,196]]),
+biceps:sym([[74,146],[87,143],[90,162],[89,184],[83,197],[73,196],[68,178],[64,156],[74,146]]),
+quads:sym([[58,354],[52,385],[46,408],[32,414],[18,406],[13,380],[10,356],[34,357],[58,354]]),
+calves:sym([[44,436],[48,456],[46,484],[39,508],[28,514],[20,502],[18,480],[15,456],[17,436],[30,430],[44,436]])};
+const OUT=ln([...M(head).reverse(),...head.slice(1)],3.6)+both(arm)+both(tor)+both(leg)+both(short,3.2)+ln([[-46,259],[-20,264],[0,265],[20,264],[46,259]],3);
+const lines=OUT+both([[8,142],[24,147],[40,142],[51,131]],2.4)+both([[13,84],[24,90],[36,91]],2.2)+both([[23,424],[30,427],[37,423]],2)+ln([[0,166],[1,190],[0,214]],2);
+const back=OUT+ln([[0,92],[1,140],[-1,190],[0,244]],2.4)+both([[16,112],[20,132],[34,142],[44,136]],2.4)+both([[8,330],[24,338],[42,332]],2.2)+both([[24,428],[31,425],[38,428]],2);
+return{Z,lines,back}})();
+
+const PART=[{k:'shoulders',n:'Shoulders',c:3,min:80,max:180,x:352,y:92,a:1,l:[[286,112],[300,106]]},{k:'biceps',n:'Biceps',c:11,min:15,max:70,x:38,y:158,a:0,l:[[100,170],[84,168]],tip:'Same arm each time, relaxed.'},{k:'waist',n:'Waist',c:2,min:50,max:150,x:352,y:226,a:1,l:[[240,232],[308,232]]},{k:'quads',n:'Quads',c:12,min:30,max:100,x:38,y:372,a:0,l:[[138,382],[90,382]],tip:'Same leg each time, relaxed.'},{k:'calves',n:'Calves',c:13,min:20,max:70,x:352,y:456,a:1,l:[[246,468],[302,468]],tip:'Same leg each time, relaxed.'}];
+const dy=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+function body(){
+ $('bd').innerHTML=`<g transform="translate(195 6)" pointer-events="none">${PART.map(p=>`<g class="${S.body?.[p.k]?'has':''}"><g class="z" fill="var(--deep)" transform="translate(3 2)">${BODY.Z[p.k]}</g></g>`).join('')}${BODY.lines}</g>`+PART.map((p,i)=>{const o=S.body?.[p.k],d=o?+(o.v-o.v0).toFixed(1):0,x=p.a?374:16,an=`text-anchor="${p.a?'end':'start'}"`,m=!o?'':d?(d>0?'\u2191 ':'\u2193 ')+Math.abs(d):o.t>o.t0?'same':'first';
+ return`<g class="u" data-p="${i}" role="button" tabindex="0" aria-label="${p.n}, ${o?o.v+' centimeters, '+(d?(d>0?'up ':'down ')+Math.abs(d):m):'not measured'}. Log"><rect x="${p.a?290:0}" y="${p.y-26}" width="100" height="84" fill="transparent"/><g fill="transparent" stroke="transparent" stroke-width="14" transform="translate(195 6)">${BODY.Z[p.k]}</g><text class="n" x="${x}" y="${p.y}" ${an}>${p.n}</text><text class="v" x="${x}" y="${p.y+28}" ${an}>${o?o.v:'+'}</text>${m?`<text class="d" x="${x}" y="${p.y+48}" ${an}>${m}</text>`:''}</g>`}).join('')}
+const PX=10,START0={shoulders:112,biceps:32,waist:85,quads:55,calves:37};
+function measure(i,typed){const p=PART[i],o=S.body?.[p.k],v0=o?.v??START0[p.k];let v=v0;
+ const n=(p.max-p.min)*2,tk=Array.from({length:n+1},(_,k)=>{const x=k*PX+.5,c=k%2==0,t=k%10==0;return`<path d="M${x} 0V${t?34:c?24:13}"/>`+(c?`<text x="${x}" y="${t?56:46}" ${t?'class="t"':''}>${p.min+k/2}</text>`:'')}).join('');
+ open(`<h2>${p.n}</h2><div class="sub">${o?`Last: ${o.v} cm on ${dy(o.t)}`:p.tip||'First time'}</div>`+(typed?`<label for="wv">Centimeters</label><input id="wv" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="${o?.v??''}">`:`<button type="button" id="big" aria-label="Type it instead"><b id="bv"></b> cm</button><div class="tapew"><div id="tape" tabindex="0" role="slider" aria-label="${p.n} in centimeters" aria-valuemin="${p.min}" aria-valuemax="${p.max}"><svg width="${n*PX+1}" height="70" aria-hidden="true">${o?`<path class="last" d="M${(o.v-p.min)*2*PX-6} 70l6-10 6 10z"/>`:''}${tk}</svg></div><i></i></div>`)+`<p class="err" id="er" role="alert"></p><button type="button" class="go" id="ok">Save</button>`);
+ const save=x=>work($('ok'),()=>putBody(p,x),()=>{body();close()});
+ if(typed){$('wv').focus({preventScroll:true});const go=()=>{const x=num($('wv').value);if(!(x>=p.min&&x<=p.max)){$('er').textContent=`Enter a number between ${p.min} and ${p.max}.`;return}save(x)};$('ok').onclick=go;$('wv').onkeydown=e=>{if(e.key=='Enter')go()};return}
+ const t=$('tape'),show=()=>{$('bv').textContent=v;t.setAttribute('aria-valuenow',v)};let q=0,mine=1;t.scrollLeft=(v0-p.min)*2*PX;show();
+ t.addEventListener('scroll',()=>{if(mine){mine=0;return}const x=Math.max(p.min,Math.min(p.max,p.min+Math.round(t.scrollLeft/PX)/2));if(x!=v){v=x;show()}clearTimeout(q);q=setTimeout(()=>{const g=(v-p.min)*2*PX;if(Math.abs(t.scrollLeft-g)>1)t.scrollTo({left:g,behavior:'smooth'})},140)},{passive:true});
+ t.onkeydown=e=>{const d={ArrowRight:.5,ArrowUp:.5,ArrowLeft:-.5,ArrowDown:-.5}[e.key];if(d){e.preventDefault();t.scrollLeft=(v+d-p.min)*2*PX}};
+ $('big').onclick=()=>measure(i,1);$('ok').onclick=()=>save(v)}
+{const b=$('bd'),h=e=>{const u=e.target.closest('.u');if(u)measure(+u.dataset.p)};b.addEventListener('click',h);b.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();h(e)}})}
+$('app').addEventListener('scroll',()=>{$('app').scrollTop=0});
+// keyboard: use its real height when the frame reports it, else the usual iPhone / iPad sizes.
+// Short cards sit just above the keys; tall cards move only until the box being typed in shows.
+{const sh=$('sheet'),vv=window.visualViewport,GAP=12;let off=0,lifted=0;const typed=a=>a?.tagName=='INPUT'&&!/date|range|file/.test(a.type),typing=()=>{const a=document.activeElement;return typed(a)&&sh.contains(a)&&app.classList.contains('sh')?a:null};
+ const set=v=>{lifted=v;v?sh.style.setProperty('--lift',v+'px'):sh.style.removeProperty('--lift')};
+ const keys=a=>{const H=app.clientHeight,seen=vv?innerHeight-vv.height-vv.offsetTop:0;return Math.max(0,Math.min(H*.75,seen))};
+ const lift=()=>{const a=typing();if(scrollY||document.documentElement.scrollTop)scrollTo(0,0);if(!a||keys(a)<60||!matchMedia('(pointer:coarse)').matches)return set(0);
+  // offsets do not depend on running animations
+  const H=app.clientHeight,k=keys(a),h=sh.offsetHeight,room=H-k-GAP;let top=0,e=a;while(e&&e!=sh){top+=e.offsetTop;e=e.offsetParent}
+  const bot=H-restB,want=h<=room-10?bot-room:Math.max(0,bot-h+top-sh.scrollTop+a.offsetHeight+4-room);set(Math.round(Math.max(0,Math.min(want,bot-h+90))));
+  setTimeout(()=>{const b=typing();if(!b)return;const q=b.getBoundingClientRect(),y=app.getBoundingClientRect().top+room;if(q.bottom>y)sh.scrollTop+=q.bottom+8-y},320)};
+ let restB=24;const base=()=>{if(!lifted)restB=parseFloat(getComputedStyle(sh).bottom)||24};
+ // focus it ourselves on tap, so iOS does not scroll the page as well
+ let tx=0,ty=0;sh.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});sh.addEventListener('touchend',e=>{const a=e.target,t=e.changedTouches[0];if(typed(a)&&a!=document.activeElement&&Math.hypot(t.clientX-tx,t.clientY-ty)<10&&e.cancelable){e.preventDefault();a.focus({preventScroll:true})}});
+ sh.addEventListener('focusin',()=>{clearTimeout(off);base();lift()});sh.addEventListener('focusout',()=>{clearTimeout(off);off=setTimeout(lift,250)});['resize','scroll'].forEach(n=>vv?.addEventListener(n,()=>{if(typing()||lifted)lift()}))}
+$('road').addEventListener('click',e=>{const u=e.target.closest('.u');if(u&&+u.dataset.i>=0)stop(+u.dataset.i)});
+$('road').addEventListener('keydown',e=>{const u=e.target.closest('.u');if(u&&(e.key=='Enter'||e.key==' ')){e.preventDefault();stop(+u.dataset.i)}});
+
+// ---- labs: common adult ranges, ABIM January 2026. [low, high]; men's range where they differ ----
+// each: name, unit, range, names to recognise, other units -> how to convert
+const REF=[
+['ALT','U/L',[10,40],'alt|alanine amino ?transferase|sgpt'],['AST','U/L',[10,40],'ast|aspartate amino ?transferase|sgot'],
+['Alkaline phosphatase','U/L',[30,120],'alp|alkaline phosphatase'],['GGT','U/L',[9,50],'ggt|gamma glutamyl ?transferase'],
+['Albumin','g/dL',[3.5,5.5],'albumin',{'g/l':.1}],['Total protein','g/dL',[5.5,9],'total protein|protein total',{'g/l':.1}],
+['Total bilirubin','mg/dL',[.3,1],'total bilirubin|bilirubin total',{'umol/l':1/17.1}],
+['BUN','mg/dL',[8,20],'bun|blood urea nitrogen|urea nitrogen'],['Creatinine','mg/dL',[.7,1.3],'creatinine',{'umol/l':1/88.4}],
+['Calcium','mg/dL',[8.6,10.2],'calcium',{'mmol/l':4.008}],['Sodium','mmol/L',[136,145],'sodium',{'meq/l':1}],['Potassium','mmol/L',[3.5,5],'potassium',{'meq/l':1}],['Chloride','mmol/L',[98,106],'chloride',{'meq/l':1}],
+['Magnesium','mg/dL',[1.6,2.6],'magnesium',{'mmol/l':2.431}],['Phosphorus','mg/dL',[3,4.5],'phosphorus|phosphate',{'mmol/l':3.097}],['Uric acid','mg/dL',[3,7],'uric acid|urate',{'umol/l':1/59.48}],
+['Fasting glucose','mg/dL',[70,99],'fasting glucose|glucose fasting|fasting blood sugar|fbs',{'mmol/l':18.016}],['HbA1c','%',[4,5.6],'hba1c|a1c|hemoglobin a1c( hemoglobin( total)?)?|glycated hemoglobin',{'mmol/mol':x=>x*.0915+2.15}],
+['Total cholesterol','mg/dL',[null,199],'total cholesterol|cholesterol total|cholesterol',{'mmol/l':38.67}],['LDL','mg/dL',[null,99],'ldl|ldl cholesterol|cholesterol ldl|ldl c|low density lipoprotein',{'mmol/l':38.67}],['HDL','mg/dL',[40,null],'hdl|hdl cholesterol|cholesterol hdl|hdl c|high density lipoprotein',{'mmol/l':38.67}],['Triglycerides','mg/dL',[null,149],'triglycerides?',{'mmol/l':88.57}],
+['TSH','mIU/L',[.5,4],'tsh|thyroid stimulating hormone|thyrotropin',{'uiu/ml':1,'miu/l':1,'uu/ml':1,'mu/l':1}],['Free T4','ng/dL',[.8,1.8],'free t4|ft4|t4 free|free thyroxine',{'pmol/l':1/12.87}],
+['Ferritin','ng/mL',[24,336],'ferritin',{'ug/l':1}],['Iron','ug/dL',[50,150],'iron|serum iron',{'umol/l':5.587}],
+['Vitamin B12','pg/mL',[200,800],'vitamin b ?12|b12|cobalamin',{'pmol/l':1.355,'ng/l':1}],['Folate','ng/mL',[1.8,9],'folate|folic acid',{'nmol/l':.4413,'ug/l':1}],
+['Vitamin D','ng/mL',[30,60],'vitamin d|vitamin d3|vitamin d total|25 oh vitamin d|25 hydroxyvitamin d|25 hydroxy vitamin d',{'nmol/l':1/2.496,'ug/l':1}],
+['Hemoglobin','g/dL',[14,18],'hemoglobin|haemoglobin|hgb|hb',{'g/l':.1}],['Hematocrit','%',[42,50],'hematocrit|haematocrit|hct',{'l/l':100}],
+['White blood cells','10^9/L',[4,11],'wbcs?|white blood cells?|leukocytes',{'10^3/ul':1,'k/ul':1,'/ul':.001}],['Platelets','10^9/L',[150,450],'platelets?|plt|platelet count',{'10^3/ul':1,'k/ul':1,'/ul':.001}],['MCV','fL',[80,98],'mcv|mean corpuscular volume'],
+['CRP','mg/L',[null,8],'crp|c reactive protein',{'mg/dl':10}],['ESR','mm/hr',[0,15],'esr|erythrocyte sedimentation rate',{'mm/h':1}],['Creatine kinase','U/L',[55,170],'ck|cpk|creatine kinase']
+,['Ionized calcium','mmol/L',[1.16,1.31],'ionized calcium|calcium ionized|ionised calcium|calcium ionised|calcium ion',{'mg/dl':1/4.008}],['Urea','mmol/L',[2.9,7.1],'urea',{'mg/dl':1/6.006}],['Bicarbonate','mmol/L',[23,28],'bicarbonate|hco3|co2|total co2|carbon dioxide',{'meq/l':1}],
+['LDH','U/L',[80,225],'ldh|lactate dehydrogenase|lactic dehydrogenase'],['Amylase','U/L',[25,125],'amylase'],['Lipase','U/L',[10,140],'lipase'],['Direct bilirubin','mg/dL',[.1,.3],'direct bilirubin|bilirubin direct|conjugated bilirubin|bilirubin conjugated',{'umol/l':1/17.1}],['Globulin','g/dL',[2,3.5],'globulin',{'g/l':.1}],
+['MCH','pg',[28,32],'mch|mean corpuscular hemoglobin'],['MCHC','g/dL',[33,36],'mchc|erythrocyte mean corpuscular hemoglobin concentration|mean corpuscular hemoglobin concentration',{'g/l':.1}],['RDW','%',[9,14.5],'rdw|rdw cv|red (blood )?cell distribution width|erythrocyte distribution width'],['Red blood cells','10^12/L',[4.2,5.9],'rbcs?|red blood cells?|erythrocytes?',{'10^6/ul':1,'m/ul':1}],
+...[['Neutrophils',[2,8.25],[50,70],'neutrophils?|neut?|segs?'],['Lymphocytes',[1.2,4.95],[30,45],'lymphocytes?|lymphs?|lym?'],['Monocytes',[0,.66],[0,6],'monocytes?|monos?'],['Eosinophils',[0,.33],[0,3],'eosinophils?|eosin|eos?'],['Basophils',[0,.11],[0,1],'basophils?|basos?']].flatMap(([n,a,p,al])=>[[n,'10^9/L',a,`(${al})( absolute)?|absolute (${al})`,{'10^3/ul':1,'k/ul':1,'/ul':.001}],[n+' share','%',p,`(${al}) (share|percent|percentage)`]]),
+['PT','sec',[11,13],'pt|prothrombin time',{'s':1,'seconds':1}],['aPTT','sec',[25,35],'aptt|ptt|activated partial thromboplastin time|partial thromboplastin time',{'s':1,'seconds':1}],['Fibrinogen','mg/dL',[200,400],'fibrinogen',{'g/l':100}],
+['Free T3','pg/mL',[2.3,4.2],'free t3|ft3|t3 free|free triiodothyronine',{'pmol/l':.651}],['PTH','pg/mL',[10,65],'pth|parathyroid hormone|intact pth|pth intact',{'pmol/l':9.43,'ng/l':1}],['Fasting insulin','uIU/mL',[null,19.9],'fasting insulin|insulin fasting',{'uu/ml':1,'miu/l':1,'mu/l':1}],['Testosterone','ng/dL',[291,1100],'testosterone|total testosterone|testosterone total',{'nmol/l':28.84,'ng/ml':100}],['Prolactin','ng/mL',[null,19.9],'prolactin',{'ug/l':1}],['LH','mIU/mL',[2,9],'lh|luteinizing hormone',{'iu/l':1,'miu/ml':1,'u/l':1}],['FSH','mIU/mL',[1,7],'fsh|follicle stimulating hormone',{'iu/l':1,'u/l':1}],['Estradiol','pg/mL',[20,50],'estradiol|e2|oestradiol',{'pmol/l':.2724,'ng/l':1}],
+['TIBC','ug/dL',[250,310],'tibc|total iron binding capacity|iron binding capacity',{'umol/l':5.587}],['Transferrin','mg/dL',[200,400],'transferrin',{'g/l':100}],['Transferrin saturation','%',[20,50],'transferrin saturation|iron saturation|tsat'],['UIBC','ug/dL',[null,null],'uibc|unsaturated iron binding capacity|iron binding capacity unsaturated',{'umol/l':5.587}],['MPV','fL',[null,null],'mpv|mean platelet volume'],['Reticulocyte hemoglobin','pg',[null,null],'reticulocyte hemoglobin( content)?|ret he|chr'],['Zinc','ug/dL',[75,140],'zinc',{'umol/l':6.54}],['Copper','ug/dL',[100,200],'copper',{'umol/l':6.355}],['Homocysteine','umol/L',[5,15],'homocysteine']
+].map(([name,unit,r,al,cv])=>({name,unit,r,re:new RegExp('^(?:'+al+')$'),cv:cv||{}}));
+const key=t=>String(t).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const FILL=/\b(in|of|or|specimen|by automated( count)?|blood|serum|plasma|levels?|tests?|count|measurement|quantitative|assay)\b/g;
+const ref=t=>{t=String(t);const a=(S.alias[key(t)]||t).replace(/^([a-z]+)\s*%$/i,'$1 percent'),out=a.replace(/\([^)]*\)|\[[^\]]*\]/g,' '),br=(a.match(/\(([^)]+)\)/)||[])[1]||'',find=k=>k&&REF.find(o=>o.re.test(k));return find(key(out))||(br&&find(key(br)))||find(key(key(out).replace(FILL,' ')))||null};
+// drop what only a lab needs: "Urate [Moles/volume] in Serum or Plasma" is "Urate"
+const tidy=t=>{const x=String(t).replace(/\s*\[[^\]]*(\]|$)/g,' ').replace(/\s+by automated.*$/i,'').replace(/\s+(in|of)\s+(serum|plasma|blood|specimen)\b.*$/i,'').replace(/(\.\.+|…)\W*$/,'').replace(/\s+/g,' ').trim();return x.length>1?x:String(t).trim()};
+const uk=u=>String(u).toLowerCase().replace(/[\[\]\s]/g,'').replace(/[µμ]/g,'u').replace(/mcg/g,'ug').replace(/^iu\/l$/,'u/l').replace(/x?10[*^]/,'10^').replace('10^3/mm3','10^3/ul');
+// known test: tidy the name and turn the value into the app's unit, so history from different hospitals compares
+function norm(o){const c0=uk(o.unit);if(/reticulocyte/i.test(o.name)&&/h(a?e)moglobin/i.test(o.name)&&/^g\/d?l$/.test(c0))o.name='Hemoglobin';else if(/leukocytes other/i.test(o.name)&&/^(10\^3\/ul|10\^9\/l|k\/ul)$/.test(c0))o.name='White blood cells';let q=ref(o.name);if(q&&uk(o.unit)=='%'&&/^(Neutro|Lympho|Mono|Eosino|Baso)phils$|cytes$/.test(q.name))q=ref(q.name+' share')||q;if(!q){o.name=tidy(o.name);return o}o.name=q.name;const u=uk(o.unit);if(!u||u==uk(q.unit)){o.unit=q.unit;return o}const c=q.cv[u];if(c!=null){const g=x=>{const y=typeof c=='function'?c(x):x*c;return +y.toPrecision(3)};if(c!==1){o.was=`${o.v} ${o.unit}`;o.v=g(o.v);if(o.lo!=null)o.lo=g(o.lo);if(o.hi!=null)o.hi=g(o.hi)}o.unit=q.unit}else o.odd=1;return o}
+// a printed range wins for that result; else the built-in one, only when the unit is understood
+const range=o=>{if(o.lo!=null||o.hi!=null)return{lo:o.lo??null,hi:o.hi??null};if(o.odd)return null;const q=ref(o.name);if(!q||q.r[0]==null&&q.r[1]==null)return null;const r=q.r;return{lo:r[0],hi:r[1]}};
+const raw3=(v,r)=>r.lo!=null&&v<r.lo?'Below range':r.hi!=null&&v>r.hi?'Above range':'In range';
+// the lab's own verdict beats the built-in range
+const state=o=>{const r=range(o),b=r?raw3(o.v,r):null;if(o.ver=='ok')return b&&b!='In range'?'In range, borderline':'In range';if(o.ver=='bad')return b&&b!='In range'?b:o.dir?'Lab says '+o.dir:r&&r.hi==null?'Lab says low':r&&r.lo==null?'Lab says high':'Flagged by the lab';return b||''};
+// a number that cannot be right: far from normal while the lab says normal, or on the wrong side of it
+const odd=o=>{if(o.odd)return true;const r=range({...o,lo:null,hi:null});if(!r)return false;const{lo,hi}=r,v=o.v;if(o.ver=='ok')return hi!=null&&v>hi*2||lo!=null&&v<lo/2;if(o.dir=='low'&&lo!=null&&hi!=null&&v>hi||o.dir=='high'&&lo!=null&&v<lo)return true;return hi!=null&&/^(%|g\/dL|mmol\/L|fL|pg|10\^12\/L)$/.test(o.unit)&&v>hi*3};
+const rtxt=r=>!r?'':r.lo!=null&&r.hi!=null?`${r.lo} to ${r.hi}`:r.lo!=null?`${r.lo} or more`:`up to ${r.hi}`;
+const iso=(t=Date.now())=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},when=v=>{const m=/^(\d+)-(\d+)-(\d+)$/.exec(v);return m?new Date(+m[1],m[2]-1,+m[3],12).getTime():Date.now()},dm=t=>new Date(t||Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+const hist=o=>S.items.filter(x=>x.type=='lab'&&key(x.name)==key(o.name)).sort((a,b)=>(b.at||0)-(a.at||0)||b.row-a.row);
+const latest=()=>S.items.filter(o=>o.type=='lab'&&hist(o)[0]==o);
+function labRow(o){const r=range(o),st=state(o),good=st.startsWith('In range');let t='';if(r){const lo=r.lo??0,hi=r.hi??Math.max(o.v,lo*1.8),w=hi-lo||1,a=r.lo==null?0:Math.max(0,lo-w*.45),z=r.hi==null?hi*1.05:Math.max(hi+w*.25,0),p=x=>Math.max(2,Math.min(98,(x-a)/(z-a)*100)),A=r.lo==null?0:p(lo),B=r.hi==null?100:p(hi);t=`<span class="tr"><u style="left:${A}%;width:${B-A}%"></u><s class="${good?'ok':''}" style="left:${p(o.v)}%"></s></span>`}
+ return`<button type="button" class="lab" data-o="${o.id}"><p><span>${esc(o.name)}</span><span><b>${esc(o.v)}</b> <i>${esc(o.unit)}</i></span></p>${t}${st?`<em>${st}</em>`:''}</button>`}
+function labInfo(o){const r=range(o),st=state(o),old=hist(o).filter(x=>x!=o).slice(0,5),L=[];if(rtxt(r))L.push(['Normal',rtxt(r)]);if(st)L.push(['Yours',st]);if(o.was)L.push(['On the report',o.was]);old.forEach(x=>L.push([dm(x.at),`${x.v} ${x.unit}`]));
+ return L.map(([a,b],i)=>`<div class="kv" ${i==L.length-1?'style="border:0"':''}><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}
+function labForm(){const up=()=>{const n=$('fn').value.trim(),q=ref(n);let r=null;if(q){if(!$('fu').value||$('fu').dataset.auto){$('fu').value=q.unit;$('fu').dataset.auto=1}r=range(norm({name:n,v:1,unit:$('fu').value}))}
+  $('own').classList.toggle('hid',!n||!!q);$('rg').textContent=!n?'':!q?'New test':r?`Normal: ${rtxt(r)} ${q.unit}`:`Unit is usually ${q.unit}`};
+ $('fn').oninput=up;$('fu').oninput=()=>{delete $('fu').dataset.auto;up()}}
+
+// ---- upload: text from screenshots or PDFs -> results ----
+// Sehhaty card: long name cut with "...", short name, "Number of Tests", Normal, "Test Result 40 [IU]/L"
+const MON='jan feb mar apr may jun jul aug sep oct nov dec'.split(' '),noon=(y,m,d)=>{const t=new Date(y,m-1,d,12);return m>=1&&m<=12&&d>=1&&d<=31&&t<=Date.now()+864e5?t.getTime():null};
+function dateIn(l){let m=/\b(20\d\d)\s?[\/\-.]\s?(\d{1,2})\s?[\/\-.]\s?(\d{1,2})\b/.exec(l);if(m)return noon(+m[1],+m[2],+m[3]);m=/\b(\d{1,2})\s?[\/\-.]\s?(\d{1,2})\s?[\/\-.]\s?(20\d\d)\b/.exec(l);if(m)return noon(+m[3],+m[2],+m[1])||noon(+m[3],+m[1],+m[2]);m=/\b(\d{1,2})[\s\-]+([a-z]{3})[a-z]*\.?,?[\s\-]+(20\d\d)\b/i.exec(l);if(m&&MON.includes(m[2].toLowerCase()))return noon(+m[3],MON.indexOf(m[2].toLowerCase())+1,+m[1]);m=/\b([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(20\d\d)\b/i.exec(l);return m&&MON.includes(m[1].toLowerCase())?noon(+m[3],MON.indexOf(m[1].toLowerCase())+1,+m[2]):null}
+const val=s=>+(/,\d{3}(\D|$)/.test(s)?s.replace(/,/g,''):s.replace(',','.'));
+const unit1=(u,name)=>{u=(u||'').replace(/\s*[>›»|].*$/,'').replace(/[\s=~._|\-]+$/,'').replace(/[¢©]/g,'').trim();const q=ref(name),c=u.replace(/\s/g,'');if(q&&q.unit=='U/L'&&/^\W?\d?\w{1,3}\W?\/[L1I]/i.test(c))return'U/L';if(q&&q.unit=='mIU/L'&&/^m\W?[IT1l][UV]\W?[lI1]?\/[L1I]/i.test(c))return'mIU/L';const p=/^x?10\W{0,2}([369])\/([uµμ]?L)/i.exec(c);if(p)return`10^${p[1]}/${/^.L/i.test(p[2])?'uL':'L'}`;return u.replace(/[\[\]]/g,'').trim()};
+function parse(text){const out=[],dates=[],left=[],cut=t=>/(\.\.+|…)\W*$/.test(t);let names=[],ver=null,dir=null,wait=false;
+ const nameOf=N=>{const c=[...N].reverse(),q=c.find(x=>ref(cut(x)?tidy(x):x));return q?(cut(q)?tidy(q):q):c.find(x=>!cut(x))||(c[0]?tidy(c[0]):'')};
+ const add=(nm,v,u,x={})=>{if(!isFinite(v))return;const unit=unit1(u,nm),o={read:nm,v,unit,ver:x.ver||null,dir:x.dir||null,lo:x.lo??null,hi:x.hi??null,sure:!x.doubt};o.name=nm?norm({...o,name:nm}).name:'';if(!out.some(y=>key(y.name)==key(o.name)&&y.v==o.v))out.push(o)};
+ for(let l of text.split(/\r?\n/)){l=l.trim();if(!l)continue;if(/latest\s*result\s*date/i.test(l))continue;const d=dateIn(l);if(d){names=[];if(!dates.some(x=>iso(x)==iso(d)))dates.push(d);continue}
+  if(/number\s*of\s*tests/i.test(l))continue;const b=/^(normal|abnormal|high|low)$/i.exec(l);if(b){dir=/^(high|low)$/i.test(b[1])?b[1].toLowerCase():null;ver=b[1].toLowerCase()=='normal'?'ok':'bad';continue}
+  const doubt=l.endsWith('\u0001');l=l.replace('\u0001','').trim();
+  const rest=/\btest\s*result\b\s*(.*)$/i.exec(l)?.[1]??(wait?l:null);let m=null;
+  if(rest!=null){m=/^([<>]?)\s*(\d+(?:[.,]\d+)?)\s*(x?10\s*[*^%x]{0,2}\s*[369]\s*\/\s*[uµμ]?L.*)$/i.exec(rest)||/^([<>]?)\s*(\d[\d.,]*)\s*(.*)$/.exec(rest);
+   if(m&&!/^x?10/i.test(m[3])){const g=/^(\d+(?:[.,]\d+)?)10$/.exec(m[2]);if(g&&/^[*^%]\s*[369]\s*\//.test(m[3])){m[2]=g[1];m[3]='10'+m[3]}}}
+  if(m){let nm=nameOf(names);if(!ref(nm)&&/^[a-z]{0,4}$/.test(nm))nm='';if(!m[1])add(nm,val(m[2]),m[3],{ver,dir,doubt});names=[];ver=dir=null;wait=false;continue}
+  if(rest!=null&&!wait){if(rest.replace(/[>›»\s]/g,'')){names=[];ver=dir=null}else wait=true;continue}
+  if(/^(\S)\1*$/.test(l.replace(/\W/g,'')))continue;
+  m=/^([A-Za-z][A-Za-z0-9 ,()\/%.\-]*?)[\s:]+(\d[\d.,]*)\s*(?:\(?[HL]\)?|high|low)?\s+([^\s\d\-(][^\s]*)(?:\s+\(?(\d[\d.]*)\s*[-–]\s*(\d[\d.]*)\)?)?/i.exec(l);
+  if(m&&ref(m[1])){const q=ref(m[1]),k=uk(m[3]);if(k==uk(q.unit)||q.cv[k]!=null){add(m[1],val(m[2]),m[3],{lo:m[4]?+m[4]:null,hi:m[5]?+m[5]:null});names=[];continue}}
+  if(/[a-z]{3}/i.test(l)||/^[a-z]{2,5}\s*%$/i.test(l))names.push(l)}
+ const n=nameOf(names);if(n&&(ref(n)||names.some(cut)||/\[/.test(names.join())))left.push(tidy(n));
+ return{out,dates,left}}
+const UP='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.500 8.500L12 4l4.500 4.500M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>';
+function pick(){const i=document.createElement('input');i.type='file';i.accept='image/*,application/pdf';i.multiple=true;i.style.display='none';document.body.append(i);i.onchange=()=>{const F=[...i.files];i.remove();if(F.length)scan(F)};i.oncancel=()=>i.remove();i.click()}
+let run=0;async function scan(F){const me=++run,tx=[];let bad=0;open('<h2>Reading</h2><div class="sub" id="pg" role="status"></div><div class="sub">This happens on your phone. Your files are not uploaded.</div>');
+ for(let i=0;i<F.length;i++){if(me!=run||!app.classList.contains('sh'))return;if($('pg'))$('pg').textContent=F.length>1?`File ${i+1} of ${F.length}`:'One moment';try{tx.push(await readFile(F[i]))}catch(e){console.error('read',e?.message||e);bad++}}
+ if(me!=run||!app.classList.contains('sh'))return;const r={out:[],dates:[],left:[]};tx.map(parse).forEach(p=>{p.out.forEach(o=>{if(!r.out.some(x=>key(x.name)==key(o.name)&&x.v==o.v))r.out.push(o)});p.dates.forEach(d=>{if(!r.dates.some(x=>iso(x)==iso(d)))r.dates.push(d)});r.left.push(...p.left)});join(r);check(r,bad)}
+function join(r){const nm=n=>ref(n)?.name||n,has=n=>r.out.some(o=>key(o.name)==key(nm(n)));let L=[...new Set(r.left.map(nm))].filter(n=>!has(n)&&!(n=='Reticulocyte hemoglobin'&&has('Hemoglobin')));r.out=r.out.filter(o=>o.name||!r.out.some(x=>x!=o&&x.name&&x.v==o.v&&uk(x.unit)==uk(o.unit)));const one=r.out.filter(o=>!o.name);
+ one.forEach(o=>{const fit=L.filter(n=>{const q=ref(n);return q&&(uk(q.unit)==uk(o.unit)||q.cv[uk(o.unit)]!=null)});if(fit.length==1&&one.length==1){o.name=o.read=fit[0];o.guess=true;L=L.filter(n=>n!=fit[0])}});r.left=L}
+function check(r,bad){let list=r.out.map((o,i)=>({...o,i}));const miss=r.left.filter(n=>ref(n)),many=r.dates.length>1,full=o=>norm({name:o.name,v:o.v,unit:o.unit,ver:o.ver,dir:o.dir,lo:o.lo,hi:o.hi}),sus=o=>!o.fine&&(!o.name.trim()||!o.sure||o.guess||odd(full(o)));
+ if(!list.length){$('sb').innerHTML=`<h2>Nothing found</h2><div class="sub">${bad?'The file could not be read. ':''}Try a clear screenshot that shows the test name and its result, or type it in.</div><button type="button" class="go" id="ag">Choose another</button><button type="button" class="go g" id="ty">Type it in</button>`;$('ag').onclick=()=>{close();pick()};$('ty').onclick=()=>add('lab');return}
+ $('sb').innerHTML=`<h2>Check the results</h2><div class="sub">Fix anything that looks wrong, then save.</div>${bad?`<div class="tip">${bad} file${bad>1?'s':''} could not be read.</div>`:''}${many?'<div class="tip">I found more than one date. Upload one test day at a time.</div>':''}${dateRow('cd','Test date',r.dates.length==1?iso(r.dates[0]):'')}<div id="cl" style="margin-top:8px"></div>${miss.length?`<div class="tip">No result in your photos for ${esc(miss.join(', '))}.</div>`:''}<p class="err" id="er" role="alert"></p><button type="button" class="go" id="ok"></button>`;$('sheet').scrollTop=0;
+ const sub=o=>{const f=full(o);return[o.unit,f.was?`saved as ${f.v} ${f.unit}`:'',ref(o.name)?state(f):'New test, check the name'].filter(Boolean).join(', ')};
+ const note=o=>isNaN(o.v)?'Enter a number':!o.name.trim()?'Name missing, add it':sus(o)?`${o.unit?o.unit+'. ':''}${o.guess?'Name taken from another photo. Right?':'Does this match your photo?'}`:sub(o);
+ list.sort((a,b)=>sus(b)-sus(a));
+ const draw=()=>{$('cl').innerHTML=list.map(o=>`<div class="found" data-i="${o.i}"><div><input class="n" aria-label="Test name" value="${esc(o.name)}"><input class="v" aria-label="Result" inputmode="decimal" value="${esc(o.v)}"><button type="button" class="rm" aria-label="Remove ${esc(o.name)}">${X}</button></div><div><small></small><button type="button" class="yes">Yes</button></div></div>`).join('');$('ok').textContent=list.length?`Save ${list.length} result${list.length>1?'s':''}`:'Nothing to save';$('ok').disabled=!list.length;
+  $('cl').querySelectorAll('.found').forEach(d=>{const o=list.find(x=>x.i==d.dataset.i),t=()=>{const u=sus(o);d.classList.toggle('sus',u);d.querySelector('small').textContent=note(o);d.querySelector('.yes').hidden=!u||!o.name.trim()||isNaN(o.v)};t();d.querySelector('.yes').onclick=()=>{o.fine=true;t()};d.querySelector('.rm').onclick=()=>{list=list.filter(x=>x!=o);draw()};d.querySelector('.n').oninput=e=>{o.name=e.target.value;t()};d.querySelector('.v').oninput=e=>{o.v=num(e.target.value);o.sure=true;o.fine=false;t()}})};draw();
+ $('ok').onclick=()=>{const no=m=>$('er').textContent=m;no('');if(!$('cd').value)return no('Add the test date.');if(list.some(o=>!o.name.trim()||isNaN(o.v)))return no('Every result needs a name and a number.');const w=list.filter(sus);if(w.length){$('cl').querySelector('.sus')?.scrollIntoView({block:'center'});return no(`Check the ${w.length} marked result${w.length>1?'s':''} first.`)}const at=when($('cd').value);
+  const L=list.map(o=>{const nm=o.name.trim();if(o.read&&key(nm)!=key(o.name0||o.read)&&key(nm)!=key(tidy(o.read))&&!ref(o.read)&&!ref(tidy(o.read)))S.alias[key(o.read)]=nm;return norm({name:nm,v:o.v,unit:o.unit,at,ver:o.ver,dir:o.dir,lo:o.lo,hi:o.hi})});save();work($('ok'),()=>putLabs(L),()=>{health();close()})}}
+
+// ---- reading files on the phone itself: nothing is uploaded ----
+const lib={};const once=(k,f)=>lib[k]||(lib[k]=f().catch(e=>{delete lib[k];throw e}));
+const tag=u=>once(u,()=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(Error('load '+u));document.head.append(s)}));
+const grab=async u=>{const r=await fetch(u);if(!r.ok)throw Error('load '+u);return r.text()};
+const blob=async(...u)=>URL.createObjectURL(new Blob([(await Promise.all(u.map(grab))).join('\n;\n')],{type:'text/javascript'}));
+// the letter data is handed to the worker inside its own code, so it never has to fetch anything
+const ocr=()=>once('ocr',async()=>{const[,core,work,eng]=await Promise.all([tag('ocr/tesseract.js'),grab('ocr/core.js'),grab('ocr/worker.js'),grab('ocr/eng.json')]);const w=URL.createObjectURL(new Blob([`self.fetch=async()=>new Response(Uint8Array.from(atob(${JSON.stringify(JSON.parse(eng).gz)}),c=>c.charCodeAt(0)));`,core,'\n;\n',work],{type:'text/javascript'}));const k=await Tesseract.createWorker('eng',1,{workerPath:w,workerBlobURL:false,cacheMethod:'none',langPath:'https://local'});await k.setParameters({tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});return k});
+// grey, dark text on white: what the reader likes best
+function clean(o){const c=document.createElement('canvas');c.width=o.width;c.height=o.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(o,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4){const g=p[i]*.3+p[i+1]*.59+p[i+2]*.11;p[i]=p[i+1]=p[i+2]=g;sum+=g}const inv=sum/(p.length/4)<128;if(inv)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];x.putImageData(d,0,0);return c}
+// lines with their height on the page; coloured badges ("Normal") are cut out and read on their own
+const lines=async(c,o)=>{const k=await ocr(),r=[];(await k.recognize(c,{},{text:true,blocks:true})).data.blocks?.forEach(b=>b.paragraphs.forEach(p=>p.lines.forEach(l=>r.push({y:(l.bbox.y0+l.bbox.y1)/2+(o||0),t:l.text.trim(),b:l.bbox,w:l.words}))));return r};
+function badges(c){const q=4,W=Math.floor(c.width/q),H=Math.floor(c.height/q),t=document.createElement('canvas');t.width=W;t.height=H;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,W,H);const p=x.getImageData(0,0,W,H).data,on=new Uint8Array(W*H),out=[];for(let i=0;i<W*H;i++){const a=p[i*4],b=p[i*4+1],d=p[i*4+2];on[i]=Math.max(a,b,d)-Math.min(a,b,d)>50}
+ for(let i=0;i<W*H;i++)if(on[i]==1){let x0=W,x1=0,y0=H,y1=0,n=0;const st=[i];on[i]=2;while(st.length){const j=st.pop(),u=j%W,v=(j-u)/W;n++;x0=Math.min(x0,u);x1=Math.max(x1,u);y0=Math.min(y0,v);y1=Math.max(y1,v);for(const[a,b]of[[u-1,v],[u+1,v],[u,v-1],[u,v+1]])if(a>=0&&b>=0&&a<W&&b<H&&on[b*W+a]==1){on[b*W+a]=2;st.push(b*W+a)}}
+  const w=x1-x0+1,h=y1-y0+1;if(w>W*.08&&w<W*.6&&h>H*.008&&w>h*1.4&&n>w*h*.5)out.push([x0*q,y0*q,w*q,h*q])}return out.slice(0,20)}
+function dots(p,W,H){const on=new Uint8Array(W*H),C=[];for(let i=0;i<W*H;i++)on[i]=p[i*4]<140?1:0;for(let i=0;i<W*H;i++)if(on[i]==1){let a=W,b=0,c=H,d=0,n=0;const st=[i];on[i]=2;while(st.length){const j=st.pop(),x=j%W,y=(j-x)/W;n++;a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y);for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const X=x+u,Y=y+v;if(X>=0&&Y>=0&&X<W&&Y<H&&on[Y*W+X]==1){on[Y*W+X]=2;st.push(Y*W+X)}}}if(n>6)C.push({a,b,c,d,h:d-c+1,w:b-a+1})}
+ C.sort((x,y)=>x.a-y.a);return n=>{const f=C.findIndex(o=>o.h>H*.25);if(f<0)return null;const h=C[f].h,base=C[f].d;let k=0,at=0,end=C[f].a;for(const o of C.slice(f)){if(k==n)break;if(o.a-end>h*.75)return null;if(o.h>h*.8&&o.h<h*1.2&&Math.abs(o.d-base)<h*.12){k++;end=o.b}else if(o.h<h*.35&&o.w<h*.35&&Math.abs(o.d-base)<h*.2){if(at||!k)return null;at=k;end=o.b}else return null}return k==n?at:null}}
+async function see(src,w,h){const s=Math.min(2,1200/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);const B=badges(c);let L=await lines(clean(c));
+ for(const[a,b,u,v]of B){const g=document.createElement('canvas');g.width=u;g.height=v;const y=g.getContext('2d',{willReadFrequently:true});y.drawImage(c,a,b,u,v,0,0,u,v);const d=y.getImageData(0,0,u,v),p=d.data;for(let i=0;i<p.length;i+=4){const k=p[i]*.3+p[i+1]*.59+p[i+2]*.11,z=Math.min(p[i],p[i+1],p[i+2])>205?0:255;p[i]=p[i+1]=p[i+2]=z}
+  y.putImageData(d,0,0);const m=6,e=document.createElement('canvas');e.width=u+40;e.height=v+40;const f=e.getContext('2d');f.fillStyle='#fff';f.fillRect(0,0,e.width,e.height);f.drawImage(g,m,m,u-2*m,v-2*m,20+m,20+m,u-2*m,v-2*m);const r=(await lines(e)).find(l=>/^(ab)?normal$|^high$|^low$/i.test(l.t));if(r){L=L.filter(l=>Math.abs(l.y-b-v/2)>v/2||!/normal/i.test(l.t));L.push({y:b+v/2,t:r.t})}}
+ const k=await ocr();await k.setParameters({tessedit_pageseg_mode:'7'});try{for(const l of L){const m=/\btest\s*result\b\W*(?=\S*\d)/i.exec(l.t);if(!m||!l.b)continue;const e=l.w.find(q=>/result/i.test(q.text));if(!e)continue;const h=e.bbox.y1-e.bbox.y0,x0=e.bbox.x1+h*.4,y0=e.bbox.y0-h*.45,H=h*1.9,W=c.width-x0,got=[];let dot=()=>null;
+   const N=t=>{const q=/^\W*?(\d+(?:[.,]\d+)?)(?=\s*x?10\s*[*^%x]{0,2}\s*[369]\s*\/)/i.exec(t)||/(\d[\d.,]*)/.exec(t);return q?q[1].replace(/[.,]$/,''):''},one=N(l.t.slice(m.index+m[0].length));
+   for(const z of[2,1.5,1.75]){if(got.length==2&&N(got[0])&&N(got[0])==N(got[1]))break;const g=document.createElement('canvas');g.width=Math.round(W*z);g.height=Math.round(H*z);const y=g.getContext('2d',{willReadFrequently:true});y.imageSmoothingQuality='high';y.drawImage(src,x0/s,y0/s,W/s,H/s,0,0,g.width,g.height);const d=y.getImageData(0,0,g.width,g.height),p=d.data,bg=[p[(g.width*Math.floor(g.height/2)+4)*4]*1,p[(g.width*Math.floor(g.height/2)+4)*4+1]];const dark=bg[0]*.4+bg[1]*.6<128;for(let i=0;i<p.length;i+=4){let v=p[i]*.3+p[i+1]*.59+p[i+2]*.11;if(Math.max(p[i],p[i+1],p[i+2])-Math.min(p[i],p[i+1],p[i+2])>45)v=dark?0:255;p[i]=p[i+1]=p[i+2]=dark?255-v:v}if(z==2)dot=dots(p,g.width,g.height);y.putImageData(d,0,0);
+    const t=(await k.recognize(g)).data.text.replace(/\s+/g,' ').trim();got.push(t)}
+   const v=got.map(N),dg=t=>t.replace(/\D/g,''),win=v.find((x,n)=>x&&v.indexOf(x)!=n)||'',doubt=!win||win!=one&&dg(win)!=dg(one)&&!dg(one).startsWith(dg(win)+'10'),at=v.indexOf(win||v.find(x=>x));
+   if(at>=0){let tx=got[at],w=v[at],bad=doubt;const n=dg(w).length,spot=dot(n),now=/[.,]/.test(w)?dg(w.split(/[.,]/)[0]).length:0;if(spot!=null&&spot!=now){if(spot&&!now)tx=tx.replace(w,w.slice(0,spot)+'.'+w.slice(spot));else bad=true}l.t='Test Result '+tx+(bad?'\u0001':'')}}}finally{await k.setParameters({tessedit_pageseg_mode:'6'})}
+ return L.sort((a,b)=>a.y-b.y).map(l=>l.t).join('\n')}
+async function readFile(f){
+ if(f.type=='application/pdf'||/\.pdf$/i.test(f.name)){await tag('ocr/pdf.js');const P=window.pdfjsLib;P.GlobalWorkerOptions.workerSrc=await once('pw',()=>blob('ocr/pdfworker.js'));const d=await P.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let out='';
+  for(let i=1;i<=Math.min(d.numPages,12);i++){const g=await d.getPage(i),t=(await g.getTextContent()).items.filter(q=>q.str.trim());if(t.length>8){const L=[];t.forEach(q=>{const y=q.transform[5],x=q.transform[4],l=L.find(r=>Math.abs(r.y-y)<4);l?l.t.push([x,q.str]):L.push({y,t:[[x,q.str]]})});out+=L.sort((a,b)=>b.y-a.y).map(l=>l.t.sort((a,b)=>a[0]-b[0]).map(q=>q[1]).join('  ')).join('\n')+'\n'}
+   else{const v=g.getViewport({scale:2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await g.render({canvasContext:c.getContext('2d'),viewport:v}).promise;out+=await see(c,c.width,c.height)+'\n'}}d.destroy();return out}
+ const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();return await see(im,im.naturalWidth,im.naturalHeight)}finally{URL.revokeObjectURL(u)}}
+
+// ---- the health sheet, through the owner's own Google script. Address and key live only on this device ----
+const LK='stride-link',LINK={url:'',key:''};try{Object.assign(LINK,JSON.parse(localStorage.getItem(LK))||{})}catch(e){}
+let at0=0,loading=null,failed=false;
+async function ask(q,link=LINK){if(!link.url)throw{code:'none'};if(navigator.onLine===false)throw{code:'net'};const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);let p;
+ // plain text: the browser then sends it without asking the server first, which Google scripts cannot answer
+ try{const a=await fetch(link.url,{method:'POST',body:JSON.stringify({...q,key:link.key}),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',credentials:'omit',cache:'no-store',signal:c.signal});p=await a.text()}catch(e){throw{code:'net'}}finally{clearTimeout(t)}
+ try{p=JSON.parse(p)}catch(e){throw{code:'odd'}}if(!p.ok)throw{code:p.code||'odd'};return p}
+const nu=v=>{const n=parseFloat(String(v??'').replace(/,/g,''));return isFinite(n)?n:null},day=v=>/^\d{4}-\d\d?-\d\d?/.test(v||'')?when(String(v).slice(0,10)):null,serial=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+25569};
+const why=e=>({none:'Stride is not connected yet.',net:'No connection right now.',key:'The key does not match.',changed:'The sheet changed. Close this and try again.',odd:'The link did not answer as expected.'})[e?.code]||'Your sheet did not answer.';
+const PANEL={Liver:'ALT AST GGT Albumin LDH Globulin|Alkaline phosphatase|Total protein|Total bilirubin|Direct bilirubin',Pancreas:'Amylase Lipase',Kidney:'BUN Urea Creatinine|Uric acid',Electrolytes:'Calcium Sodium Potassium Chloride Magnesium Phosphorus Bicarbonate|Ionized calcium',Metabolic:'HbA1c Homocysteine|Fasting glucose|Fasting insulin',Lipids:'LDL HDL Triglycerides|Total cholesterol',Thyroid:'TSH|Free T4|Free T3',Hormones:'PTH Testosterone Prolactin LH FSH Estradiol',Iron:'Ferritin Iron TIBC UIBC Transferrin|Transferrin saturation',Vitamins:'Folate Zinc Copper|Vitamin B12|Vitamin D',Blood:'Hemoglobin Hematocrit Platelets MPV MCV MCH MCHC RDW Neutrophils Lymphocytes Monocytes Eosinophils Basophils|Neutrophils share|Lymphocytes share|Monocytes share|Eosinophils share|Basophils share|White blood cells|Red blood cells|Reticulocyte hemoglobin',Clotting:'PT aPTT Fibrinogen',Inflammation:'CRP ESR'};
+const panel=n=>Object.keys(PANEL).find(k=>PANEL[k].split('|').some((g,i)=>g==n||!i&&g.split(' ').includes(n)))||'Other';
+const labOf=(r,i)=>{const v=nu(r[3]);if(!r[2]||v==null)return null;const note=r[9]||'',m=/lab says (normal|abnormal|high|low)/i.exec(note);return norm({id:'L'+(i+2),row:i+2,type:'lab',name:r[2],title:r[2],v,unit:r[4]||'',lo:nu(r[5]),hi:nu(r[6]),at:day(r[0]),ver:m?(m[1].toLowerCase()=='normal'?'ok':'bad'):null,dir:m&&/high|low/i.test(m[1])?m[1].toLowerCase():null})};
+const medOf=(r,i)=>{if(!r[2])return null;const st=(r[4]||'').toLowerCase(),start=day(r[0])||Date.now(),done=/resolved|completed/.test(st);return{id:'M'+(i+2),row:i+2,type:r[1]=='Injury'?'injury':r[1]=='Illness'?'sick':'other',kind:r[1]||'',name:r[2],title:r[2],sev:r[3]||'',note:r[9]||'',start,end:day(r[5])||(done?start:null)}};
+const full=(a,f)=>a.map(f).filter(Boolean);
+function take(p){
+ const set=p.settings,row=n=>set.find(r=>r[0]==n),h=set.findIndex(r=>r[3]=='Cardio goal'),ms=h<0?[]:set.slice(h+1,h+7).map(r=>({t:day(r[0]),kg:nu(r[1]),waist:nu(r[2]),cardio:r[3]||''}));
+ const st=nu(row('Weight (kg)')?.[1]);if(st){START=S.start=st;KN[0][0]=st}S.begin=day(row('Start_Date')?.[1]);S.test=!!p.test;
+ if(ms.length==6&&ms.every((m,i)=>m.t&&m.kg&&m.kg<(i?ms[i-1].kg:START)))S.stops=ms;
+ const d=p.daily.map(r=>[day(r[0]),nu(r[1])]).filter(r=>r[0]&&r[1]).sort((a,b)=>a[0]-b[0]),last=d.at(-1),wk=last?d.filter(r=>r[0]>last[0]-6.5*864e5):[];
+ S.w=last?Math.round(wk.reduce((a,r)=>a+r[1],0)/wk.length*10)/10:START;S.wt=last?last[0]:null;
+ S.body={};PART.forEach(q=>{const a=p.body.map(r=>[day(r[0]),nu(r[q.c])]).filter(r=>r[0]&&r[1]).sort((a,b)=>a[0]-b[0]);if(a.length)S.body[q.k]={v:a.at(-1)[1],t:a.at(-1)[0],v0:a[0][1],t0:a[0][0]}});S.waist=S.body.waist?.v??null;S.waist0=S.body.waist?.v0??null;
+ S.items=[...full(p.labs,labOf),...full(p.medical,medOf)];
+ if(p.prefs&&!dirty){['color','mark','mode'].forEach(n=>{if(p.prefs[n])S[n]=p.prefs[n]});S.alias={...(p.prefs.alias||{})}}
+ at0=Date.now();failed=false;keep();theme();toast()}
+let turn=0;async function load(){if(loading)return loading;const n=turn;loading=ask({op:'load'}).then(p=>{if(n==turn)take(p)}).finally(()=>loading=null);return loading}
+// every change answers with the fresh sheet, so one trip is enough. An older read that is still on its way is dropped
+async function change(q){turn++;const n=turn;try{const p=await ask(q);if(n==turn)take(p)}catch(e){if(e?.code=='changed'){await load().catch(()=>{});health()}throw e}}
+const putLabs=L=>change({op:'add',tab:'Raw_Labs',rows:L.map(o=>{const g=range(o)||{},b=g.lo!=null||g.hi!=null?raw3(o.v,g):null,clash=o.ver&&b&&(o.ver=='ok')!=(b=='In range');return[iso(o.at),panel(o.name),o.name,o.v,o.unit||'',clash?'':g.lo??'',clash?'':g.hi??'',null,'Stride',[o.ver?`Lab says ${o.ver=='ok'?'normal':o.dir||'abnormal'}`:'',o.was?`Report: ${o.was}`:''].filter(Boolean).join('. ')]})});
+const putMed=o=>change({op:'add',tab:'Raw_Medical',rows:[[iso(o.start),o.type=='sick'?'Illness':'Injury',o.name,o.sev,'Active','',null,'','Self',o.note,'']]});
+const putBody=(p,v)=>change({op:'tape',part:p.k,value:v,date:iso()});
+const same=o=>({tab:o.type=='lab'?'Raw_Labs':'Raw_Medical',row:o.row,name:o.title,date:iso(o.type=='lab'?o.at:o.start)});
+const heal=o=>change({op:'heal',...same(o),end:iso()}),wipe=o=>change({op:'wipe',...same(o)});
+// run a save from a button: one tap, one write, and say so if it failed
+async function work(b,fn,ok){if(b.disabled)return;const t=b.textContent;b.disabled=true;b.textContent='Saving';try{await fn();ok()}catch(e){const m=$('er');if(m)m.textContent=(e?.code=='changed'?'':'Not saved. ')+why(e);b.disabled=false;b.textContent=t}}
+function toast(m){$('toast').classList.toggle('hid',!m);if(m)$('tm').textContent=m}
+function show(quiet){stops();body();health();app.classList.remove('wait');if(shown!=S.w&&!quiet&&!app.classList.contains('st')&&pager.scrollLeft<20)drive(S.w);else{place(S.w);if(quiet)rs.scrollTop=spot(S.w)}}
+async function refresh(quiet){if(!LINK.url||app.classList.contains('sh'))return;try{await load();if(!app.classList.contains('sh'))show(quiet)}catch(e){failed=true;app.classList.remove('wait');head();toast(why(e)+(S.stops?' Showing saved numbers.':''))}}
+
+// ---- health ----
+const chev='<svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.500 1.500l6 6-6 6"/></svg>';
+const X='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',PL=X.replace('M6 6l12 12M18 6L6 18','M12 5v14M5 12h14');
+const days=(a,b)=>{const z=t=>{const d=new Date(t);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};return Math.round((z(b)-z(a))/864e5)+1},mon=t=>new Date(t).toLocaleDateString('en-GB',{month:'long'});
+
+function health(){const now=S.items.filter(o=>o.type!='lab'&&!o.end).sort((a,b)=>b.start-a.start),past=S.items.filter(o=>o.type!='lab'&&o.end).sort((a,b)=>b.end-a.end),labs=latest();
+ $('hp').innerHTML=`<div class="top"><h1>Health</h1><div class="acts"><button type="button" class="rb" id="add" aria-label="Add an entry">${PL}</button></div></div>
+<section><h2>Now</h2><div class="box">${now.map(o=>`<button type="button" class="row" data-o="${o.id}"><span>${esc(o.name)}<small>${o.note?esc(o.note)+', ':''}day ${days(o.start,Date.now())}</small></span><span class="r">${chev}</span></button>`).join('')||'<div class="none">Nothing. All good.</div>'}</div></section>
+<section><h2>Labs</h2><div class="box">${labs.map(labRow).join('')||'<div class="none">No labs yet.</div>'}</div></section>
+<section><h2>Past</h2><div class="box">${past.map(o=>{const d=days(o.start,o.end);return`<button type="button" class="row" data-o="${o.id}"><span>${esc(o.name)}<small>${d} day${d>1?'s':''}</small></span><span class="r">${mon(o.end)}${chev}</span></button>`}).join('')||'<div class="none">Nothing here yet.</div>'}</div></section>
+<section><div class="box"><button type="button" class="row" id="gs"><span>Settings</span><span class="r">${chev}</span></button></div></section>`;
+ $('add').onclick=()=>add('injury');$('gs').onclick=()=>settings();$('hp').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>item(b.dataset.o))}
+function item(id){const o=S.items.find(x=>x.id==id);if(!o)return;const lab=o.type=='lab';
+ open(`<h2>${esc(o.name)}</h2><div class="sub">${lab?`${o.v} ${esc(o.unit)}, ${dm(o.at)}`:esc(o.note)||(o.kind=='Illness'?'Sickness':o.kind)}</div><div style="margin-top:8px">${lab?labInfo(o):`<div class="kv" style="border:0"><span>${o.end?'Lasted':'So far'}</span><span>${days(o.start,o.end||Date.now())} days</span></div>`}</div>${!lab&&!o.end?'<button type="button" class="go" id="rec">I recovered</button>':''}<button type="button" class="go g" id="del">Delete</button><p class="err" id="er" role="alert"></p>`);
+ if($('rec'))$('rec').onclick=()=>work($('rec'),()=>heal(o),()=>{health();close()});
+ $('del').onclick=e=>{if(e.target.dataset.s)work(e.target,()=>wipe(o),()=>{health();close()});else{e.target.dataset.s=1;e.target.textContent='Tap again to delete'}}}
+const LR=(n,x,y)=>[['Left '+n,-x,y],['Right '+n,x,y]],SPOT={f:[['Head',0,34],['Neck',0,78],...LR('shoulder',66,110),...LR('chest',24,132),...LR('biceps',76,166),...LR('elbow',80,204),...LR('forearm',83,244),...LR('wrist',80,281),...LR('hand',81,308),['Abs',0,196],...LR('hip',42,274),['Groin',0,304],...LR('quad',34,376),...LR('knee',30,424),...LR('shin',31,474),...LR('ankle',28,526),...LR('foot',30,554)],b:[['Neck',0,78],['Upper back',0,122],...LR('shoulder blade',32,124),...LR('rear shoulder',68,110),...LR('triceps',76,166),...LR('elbow',80,204),['Lower back',0,226],...LR('glute',26,296),...LR('hamstring',34,376),...LR('back of knee',30,424),...LR('calf',32,466),...LR('Achilles',28,524),...LR('heel',29,554)]};
+const ILL=[['Cold','<path class="f" d="M9 27h30v14H9z"/><path d="M9 27h30v14H9zM17 27c0-9 4-7 5-16 4 5 9 3 9 16"/>'],['Flu','<path class="f" d="M24 29a6 6 0 1 0 .1 0z"/><path d="M20 10a4 4 0 0 1 8 0v18a8 8 0 1 1-8 0zM24 17v14M32 12h4M32 18h4"/>'],['Sore throat','<path class="f" d="M18 25h12l1 11H17z"/><path d="M14 5c-1 12 3 18 10 18s11-6 10-18M18 22c0 8 0 10-10 14M30 22c0 8 0 10 10 14M24 28v7"/>'],['Stomach','<path class="f" d="M12 29c6-3 13 2 26-3-1 9-7 14-14 14-8 0-12-4-12-11z"/><path d="M19 5v9c0 6-9 6-9 16 0 8 6 12 14 12 10 0 16-8 16-18 0-7-4-11-8-11-5 0-6 3-6 5V5"/>'],['Headache','<circle class="f" cx="24" cy="30" r="12"/><circle cx="24" cy="30" r="13"/><path d="M17 29h5M26 29h5M20 37c2-2 6-2 8 0M24 4v7M8 10l5 5M40 10l-5 5"/>'],['Other','<path class="f" d="M12 32l5 5-7 3z"/><path d="M9 40l3-11L33 8l8 8-21 21zM29 12l8 8"/>']];
+let hurt=null;
+const dl=v=>{if(!v)return'Choose';if(v==iso())return'Today';if(v==iso(Date.now()-864e5))return'Yesterday';const y=v.slice(0,4)!=iso().slice(0,4);return new Date(when(v)).toLocaleDateString('en-GB',{day:'numeric',month:y?'short':'long',...(y?{year:'numeric'}:{})})};
+const dateRow=(id,l,v)=>`<div class="since"><label for="${id}">${l}</label><span class="dp"><b aria-hidden="true">${dl(v)}</b><input id="${id}" type="date" value="${v}" max="${iso()}"></span></div>`;
+['input','change'].forEach(k=>document.addEventListener(k,e=>{const p=e.target.closest?.('.dp');if(p)p.firstChild.textContent=dl(e.target.value)}));
+document.addEventListener('click',e=>{if(e.target.matches?.('.dp input'))try{e.target.showPicker()}catch{}});
+function add(t){const F=(i,l,p,m)=>`<div><label for="${i}">${l}</label><input id="${i}" enterkeyhint="done" autocomplete="off" placeholder="${p}" ${m?'inputmode="decimal"':''}></div>`,T=[['injury','Injury'],['sick','Sickness'],['lab','Lab']];hurt=null;
+ const sev=`<div class="seg" id="sv" role="group" aria-label="How bad">${['Mild','Moderate','Severe'].map((x,i)=>`<button type="button" aria-pressed="${!i}">${x}</button>`).join('')}</div>`,fig=(k,x)=>`<g transform="translate(${x} 4) scale(.52)"><g id="spot${k}" fill="var(--acc)"></g>${k=='f'?BODY.lines:BODY.back}</g>`;
+ const mid=t=='injury'?`<div class="area"><svg id="hb" viewBox="0 0 325 298" role="img" aria-label="Tap where it hurts">${fig('f',84)}${fig('b',241)}</svg></div>${sev}`:t=='sick'?`<div class="area ill">${ILL.map(([n,g])=>`<button type="button" data-n="${n}" aria-pressed="false"><svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true">${g}</svg><span>${n}</span></button>`).join('')}</div>${sev}`:`<div class="area lb"><button type="button" id="up">${UP}<b>Upload a screenshot</b></button>${F('fn','Test <span id="rg"></span>','Or type it, like Vitamin D')}<div class="two">${F('fv','Result','22',1)+F('fu','Unit','ng/mL')}</div><div class="two hid" id="own">${F('fl1','Normal from','Optional',1)+F('fh','Normal to','Optional',1)}</div></div>`;
+ const html=`<div class="top"><h2>Add</h2><b id="hn" aria-live="polite"></b></div><div class="seg">${T.map(([a,b])=>`<button type="button" data-t="${a}" aria-pressed="${a==t}">${b}</button>`).join('')}</div>${mid}${dateRow('fd',t=='lab'?'Date':'Since',iso())}<p class="err" id="er" role="alert"></p><button type="button" class="go" id="ok">Save</button>`;
+ if(app.classList.contains('sh'))$('sb').innerHTML=html;else open(html);
+ $('sb').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>add(b.dataset.t));
+ if(t=='lab'){labForm();$('up').onclick=pick}else $('sv').querySelectorAll('button').forEach(b=>b.onclick=()=>$('sv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b)));
+ if(t=='injury'){const hb=$('hb'),at=e=>{const{x,y}=new DOMPoint(e.clientX,e.clientY).matrixTransform(hb.getScreenCTM().inverse()),k=x<162?'f':'b',X=(x-(k=='f'?84:241))/.52,Y=(y-4)/.52;let m=1e9,g=null;SPOT[k].forEach(q=>{const d=Math.hypot(q[1]-X,q[2]-Y);if(d<m){m=d;g=q}});if(m>48)return;hurt=g[0];$('hn').textContent=hurt;$('er').textContent='';['f','b'].forEach(a=>$('spot'+a).innerHTML=a==k?`<circle cx="${g[1]}" cy="${g[2]}" r="25"/><circle cx="${g[1]}" cy="${g[2]}" r="33" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="7 8" stroke-linecap="round"/>`:'')};
+  hb.onpointerdown=e=>{hb.setPointerCapture(e.pointerId);at(e)};hb.onpointermove=e=>{if(e.buttons)at(e)}}
+ if(t=='sick')$('sb').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{$('sb').querySelectorAll('[data-n]').forEach(x=>x.setAttribute('aria-pressed',x==b));$('er').textContent='';hurt=b.dataset.n;$('hn').textContent='';const o=$('ot');if(hurt!='Other'){if(o){o.parentNode.innerHTML='Other'}return}if(!o){b.querySelector('span').innerHTML='<input id="ot" enterkeyhint="done" autocomplete="off" aria-label="What is it?" placeholder="Type it">'}$('ot').focus({preventScroll:true})});
+ $('ok').onclick=()=>{const name=t=='lab'?$('fn').value.trim():hurt=='Other'?$('ot').value.trim():hurt,bad=m=>$(t=='lab'?'er':'hn').textContent=m;if(!name)return bad(t=='lab'?'Upload a screenshot or name the test.':t=='injury'?'Tap where it hurts.':hurt?'Type what it is.':'Pick one.');const o={type:t,name};
+  if(t=='lab'){o.v=num($('fv').value);if(isNaN(o.v))return bad('Enter the result as a number.');o.unit=$('fu').value.trim();o.at=when($('fd').value);const a=$('fl1').value.trim(),b=$('fh').value.trim();if(!ref(name)&&(a||b)){o.lo=a?num(a):null;o.hi=b?num(b):null;if([o.lo,o.hi].some(x=>Number.isNaN(x))||a&&b&&!(o.hi>o.lo))return bad('Check the normal range.')}norm(o)}else{o.note='';o.start=when($('fd').value);o.sev=$('sv').querySelector('[aria-pressed=true]').textContent}
+  work($('ok'),()=>t=='lab'?putLabs([o]):putMed(o),()=>{health();close()})}}
+
+// ---- settings ----
+const COL=[['sage','Sage'],['peach','Peach'],['sky','Sky'],['lilac','Lilac']],mq=matchMedia('(prefers-color-scheme: dark)'),H=document.documentElement;
+function theme(){const v=H.dataset.theme,d=S.mode=='dark'||S.mode=='auto'&&(v?v=='dark':mq.matches);H.classList.toggle('dk',d);document.querySelector('meta[name=theme-color]').content=d?'#000000':'#ffffff';COL.forEach(([a])=>H.classList.toggle(a,S.color==a))}
+mq.addEventListener('change',theme);const mo=new MutationObserver(theme);mo.observe(H,{attributes:true,attributeFilter:['data-theme']});
+function settings(re){const pr=(k,v)=>`data-k="${k}" data-v="${v}" aria-pressed="${S[k]==v}"`;
+ const html=`<div class="top"><h2>Settings</h2><button type="button" class="rb g" id="sx" aria-label="Close settings">${X}</button></div>
+<section><h2>Color</h2><div class="sw">${COL.map(([a,b])=>`<button type="button" ${pr('color',a)}><i style="background:${{sage:'#bcd9b6',peach:'#f9c8a8',sky:'#b4d3f2',lilac:'#d3c6f0'}[a]}"></i>${b}</button>`).join('')}</div></section>
+<section><h2>You on the road</h2><div class="mk">${[['car','Car'],['scooter','Scooter'],['arrow','Arrow']].map(([a,b])=>`<button type="button" ${pr('mark',a)}><svg width="58" height="58" viewBox="${a=='arrow'?'-29 -29 58 58':'-46 -46 92 92'}" aria-hidden="true">${MM[a]}</svg>${b}</button>`).join('')}</div></section>
+<section><h2>Appearance</h2><div class="seg">${[['light','Light'],['dark','Dark'],['auto','Automatic']].map(([a,b])=>`<button type="button" ${pr('mode',a)}>${b}</button>`).join('')}</div></section><section><div class="kv" style="border:0;padding:0;align-items:center"><span>${LINK.url?S.test?'Connected to the test copy':'Connected to your sheet':'Not connected'}</span><button type="button" class="yes" id="rk" style="margin:0">Change key</button></div></section>`;if(re)$('sb').innerHTML=html;else open(html);app.classList.add('st');
+ $('sx').onclick=close;$('rk').onclick=()=>{close();setup()};
+ $('sb').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{S[b.dataset.k]=b.dataset.v;save();theme();place(shown);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b))});
+}
+
+// ---- pages ----
+const pager=$('pager'),pill=()=>{const p=Math.max(0,Math.min(2,pager.scrollLeft/(pager.clientWidth||1)));$('pill').style.transform=`translateX(${p*98}px)`;['b0','b2','b1'].forEach((b,i)=>$(b).setAttribute('aria-current',Math.round(p)==i?'page':'false'))};
+const go=(i,now)=>pager.scrollTo({left:i*pager.clientWidth,behavior:now||calm()?'instant':'smooth'});
+pager.addEventListener('scroll',pill,{passive:true});$('b0').onclick=()=>go(0);$('b2').onclick=()=>go(1);$('b1').onclick=()=>go(2);
+stops();theme();health();place(S.w);
+let lastW=0;const ro=new ResizeObserver(()=>{if(rs.clientWidth==lastW)return;const p=lastW?Math.round(pager.scrollLeft/lastW):0;lastW=rs.clientWidth;place(S.w);rs.scrollTop=spot(S.w);go(p,1);pill()});ro.observe(rs);
+// ---- start: show the last numbers at once, then refresh from the sheet ----
+let had=false;try{had=!!localStorage.getItem(KEY)}catch(e){}if(had)app.classList.remove('wait');setTimeout(()=>app.classList.remove('wait'),2500);
+$('toast').onclick=()=>{const k=$('tm').textContent.startsWith('The key');toast();k?setup():refresh()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LINK.url&&Date.now()-at0>12e4)refresh(1)});
+// ---- first start on a device ----
+const alone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,logo='<img src="icon-192.png" alt="">';
+function setup(){const e=$('setup');e.classList.remove('hid');app.classList.remove('wait');
+ if(!alone&&!LINK.url&&!e.dataset.go){e.innerHTML=`${logo}<h1>Stride</h1><p>Put it on your Home Screen first.</p><ol><li>Tap Share in Safari.</li><li>Choose Add to Home Screen. Leave Open as Web App on.</li><li>Open Stride from its icon.</li></ol><button type="button" class="go g" id="sg">Use it here instead</button>`;$('sg').onclick=()=>{e.dataset.go=1;setup()};return}
+ e.innerHTML=`${logo}<h1>Connect Stride</h1><p>You only do this once on this device.</p><label for="su">Web app link</label><input id="su" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="https://script.google.com/..."><label for="sk">Key</label><input id="sk" type="password" autocomplete="off" enterkeyhint="done" placeholder="Paste it here"><p class="err" id="se" role="alert"></p><button type="button" class="go" id="sc">Connect</button>${LINK.url?'<button type="button" class="go g" id="sn">Cancel</button>':''}`;
+ if(LINK.url){$('su').value=LINK.url;$('sn').onclick=()=>e.classList.add('hid')}
+ $('sc').onclick=async()=>{const b=$('sc'),m=$('se'),u=($('su').value.match(/https:\/\/script\.google\.com\/(?:a\/macros\/[^/\s]+|macros)\/s\/[\w-]+\/exec/)||[])[0],k=$('sk').value.trim();m.textContent='';if(!u)return m.textContent='Paste the web app link. It ends in /exec.';if(!k)return m.textContent='Paste the key.';
+  b.disabled=true;b.textContent='Connecting';try{const p=await ask({op:'load'},{url:u,key:k});LINK.url=u;LINK.key=k;localStorage.setItem(LK,JSON.stringify(LINK));navigator.storage?.persist?.().catch(()=>{});turn++;take(p);e.classList.add('hid');e.innerHTML='';show(1)}catch(x){m.textContent=why(x)}b.disabled=false;b.textContent='Connect'}}
+if(LINK.url){if(S.dirty){dirty=true;push()}refresh(!S.wt)}else setup();
+// ---- works offline, and updates itself ----
+if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let neu=false;const swap=()=>{if(neu&&(document.hidden||!app.classList.contains('sh')&&$('setup').classList.contains('hid')))location.reload()};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!neu){neu=true;swap()}});document.addEventListener('visibilitychange',()=>{if(document.hidden)swap()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)g.update().catch(()=>{})})).catch(()=>{})}
+}
+</script>
+</body>
+</html>
