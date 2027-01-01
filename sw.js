@@ -1,5 +1,5 @@
 // Keeps Stride's own files on the device. Health numbers never pass through here.
-const V='stride-90d2acf35e',OCR='stride-ocr-1',F=['./','manifest.json','icon-180.png','icon-192.png'];
+const V='stride-809a1d35bb',OCR='stride-ocr-1',F=['./','manifest.json','icon-180.png','icon-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('stride-')&&n!=V&&n!=OCR).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET'||u.origin!=location.origin||!u.href.startsWith(registration.scope))return;
