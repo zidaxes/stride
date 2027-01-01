@@ -222,7 +222,7 @@ $('home').onclick=()=>{if(shown!=S.w){place(S.w)}if(Date.now()-at0>3e4)refresh()
 // ---- sheets ----
 const busy=()=>app.classList.toggle('busy',app.classList.contains('sh')||app.classList.contains('st'));let back=null;
 let flow=null;function open(html){back=document.activeElement;$('sb').innerHTML=html;$('sheet').scrollTop=0;$('sheet').style.transform='';app.classList.add('sh');busy()}
-function close(){flow=null;$('sheet').style.removeProperty('--lift');app.classList.remove('sh','st');$('sheet').style.transform='';busy();document.activeElement?.blur?.();back?.focus?.({preventScroll:true})}
+function close(){flow=null;if(stale){stale=false;body();health()}$('sheet').style.removeProperty('--lift');app.classList.remove('sh','st');$('sheet').style.transform='';busy();document.activeElement?.blur?.();back?.focus?.({preventScroll:true})}
 {let was=0;const inp=a=>a?.tagName=='INPUT'&&$('sheet').contains(a);$('sheet').addEventListener('focusout',e=>{if(inp(e.target))was=Date.now()});
  let hold=0;$('dim').addEventListener('pointerdown',()=>{hold=inp(document.activeElement)||Date.now()-was<350});$('dim').onclick=()=>{if(hold||inp(document.activeElement)){hold=0;document.activeElement?.blur?.();return}close()};document.body.addEventListener('click',e=>{if(e.target==document.body&&app.classList.contains('sh'))$('dim').onclick()})}
 $('sheet').addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT'&&e.target.id!='wv'){e.preventDefault();e.target.blur()}});
@@ -437,19 +437,37 @@ function take(p){
  S.w=last?Math.round(wk.reduce((a,r)=>a+r[1],0)/wk.length*10)/10:START;S.wt=last?last[0]:null;
  S.body={};PART.forEach(q=>{const a=p.body.map(r=>[day(r[0]),nu(r[q.c])]).filter(r=>r[0]&&r[1]).sort((a,b)=>a[0]-b[0]);if(a.length)S.body[q.k]={v:a.at(-1)[1],t:a.at(-1)[0],v0:a[0][1],t0:a[0][0]}});S.waist=S.body.waist?.v??null;S.waist0=S.body.waist?.v0??null;
  if(p.checks)S.checks=p.checks;if(p.shots)S.shots=p.shots;if(p.push!=null)S.push=p.push;
- S.items=[...full(p.labs,labOf),...full(p.medical,medOf)];
+ S.items=[...full(p.labs,labOf),...full(p.medical,medOf)];OUT.forEach(o=>put(o.q));
  if(p.prefs&&!dirty){['color','mark','mode'].forEach(n=>{if(p.prefs[n])S[n]=p.prefs[n]});S.alias={...(p.prefs.alias||{})}}
  at0=Date.now();failed=false;keep();theme();toast()}
-let turn=0;async function load(){if(loading)return loading;const n=turn;loading=ask({op:'load'}).then(p=>{if(n==turn)take(p)}).finally(()=>loading=null);return loading}
-// every change answers with the fresh sheet, so one trip is enough. An older read that is still on its way is dropped
-async function change(q){turn++;const n=turn;try{const p=await ask(q);if(n==turn)take(p)}catch(e){if(e?.code=='changed'){await load().catch(()=>{});health()}throw e}}
+let turn=0;async function load(){if(loading)return loading;const n=turn;loading=outReady.then(()=>ask({op:'load'})).then(p=>{if(n==turn)take(p)}).finally(()=>loading=null);return loading}
+// ---- saving: kept on this device first, shown at once, then sent in the background until the sheet has it ----
+const OUT=[],box=f=>new Promise((ok,no)=>{const q=indexedDB.open('stride-out',1);q.onupgradeneeded=()=>q.result.createObjectStore('q',{autoIncrement:true});q.onerror=()=>no(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('q','readwrite');let v;const a=f(t.objectStore('q'));a.onsuccess=()=>v=a.result;t.oncomplete=()=>{d.close();ok(v)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}});
+const outReady=(async()=>{try{const k=await box(o=>o.getAllKeys()),v=await box(o=>o.getAll());k.forEach((id,i)=>OUT.push({id,q:v[i],tries:1}))}catch(e){}})();
+// what a waiting save will change, so the app already shows it
+function put(q){if(q.op=='tape'){const t=when(q.date),o=S.body[q.part];S.body={...S.body,[q.part]:!o?{v:q.value,t,v0:q.value,t0:t}:iso(o.t)>q.date?o:{v:q.value,t,...(iso(o.t0)==q.date?{v0:q.value,t0:t}:{v0:o.v0,t0:o.t0})}}}
+ else if(q.op=='photo'||q.op=='inbody'){const k=q.pose||'inbody';if(!(S.shots[k]>q.date))S.shots={...S.shots,[k]:q.date}}
+ else if(q.op=='add')q.rows.forEach((w,i)=>{const o=(q.tab=='Raw_Labs'?labOf:medOf)(w,0);if(!o)return;const d=x=>iso(x.at||x.start);if(S.items.some(x=>x.type==o.type&&key(x.title)==key(o.title)&&d(x)==d(o)&&(o.type!='lab'||x.v==o.v)))return;S.items=[...S.items,{...o,id:'P'+Date.now()+i,row:1e6+i,wait:1}]})
+ else{const it=S.items.find(x=>x.row==q.row&&(x.type=='lab')==(q.tab=='Raw_Labs')&&x.title==q.name);if(!it)return;if(q.op=='heal')it.end=when(q.end);else S.items=S.items.filter(x=>x!=it)}}
+async function change(q){let id;await outReady;try{id=await box(o=>o.add(q))}catch(e){const p=await ask(q);turn++;if(p.settings)take(p);else{put(q);keep()}return}
+ OUT.push({id,q,tries:0});put(q);keep();drain()}
+let going=null,again=0;const drain=()=>going||(going=sendAll().finally(()=>{going=null;if(OUT.length){clearTimeout(again);again=setTimeout(()=>{if(!document.hidden)drain()},30000)}}));
+async function sendAll(){await outReady;if(!LINK.url||!OUT.length)return;let ok,bad=null,lost=false;
+ do{ok=0;for(const o of[...OUT]){const gone=async()=>{OUT.splice(OUT.indexOf(o),1);await box(b=>b.delete(o.id)).catch(()=>{})};
+  try{const p=await ask(o.q);await gone();ok++;turn++;if(p.settings)take(p);else if(p.shots){S.shots=p.shots;OUT.forEach(x=>put(x.q));keep()}fresh()}
+  catch(e){if(e?.code=='changed'){await gone();if(!o.tries)lost=true;await load().catch(()=>{});fresh();continue}o.tries++;bad={e,q:o.q};if(/^(net|key|none)$/.test(e?.code))break}}}while(ok&&OUT.length&&!(bad&&bad.e.code=='net'));
+ if(!OUT.length){if(bad)toast()}else if(bad&&bad.e.code!='net')toast(bad.e.code=='key'?why(bad.e):'A save is waiting. '+why(/^(photo|inbody)$/.test(bad.q.op)&&bad.e.code=='script'?{code:'photos'}:bad.e));if(lost)toast(why({code:'changed'}))}
+let stale=false;const fresh=()=>{if(app.classList.contains('sh'))stale=true;else{stale=false;body();health()}};
+// an entry that is still on its way has no row in the sheet yet
+const real=async o=>{if(!o.wait)return o;await drain();const d=x=>iso(x.at||x.start),f=S.items.find(x=>!x.wait&&x.type==o.type&&key(x.title)==key(o.title)&&d(x)==d(o));if(!f)throw{code:'net'};return f};
+addEventListener('online',()=>drain());document.addEventListener('visibilitychange',()=>{if(!document.hidden)drain()});
 const putLabs=L=>change({op:'add',tab:'Raw_Labs',rows:L.map(o=>{const g=range(o)||{},b=g.lo!=null||g.hi!=null?raw3(o.v,g):null,clash=o.ver&&b&&(o.ver=='ok')!=(b=='In range');return[iso(o.at),panel(o.name),o.name,o.v,o.unit||'',clash?'':g.lo??'',clash?'':g.hi??'',null,'Stride',[o.ver?`Lab says ${o.ver=='ok'?'normal':o.dir||'abnormal'}`:'',o.was?`Report: ${o.was}`:''].filter(Boolean).join('. ')]})});
 const putMed=o=>change({op:'add',tab:'Raw_Medical',rows:[[iso(o.start),o.type=='sick'?'Illness':'Injury',o.name,o.sev,'Active','',null,'','Self',o.note,'']]});
 const putBody=(p,v)=>change({op:'tape',part:p.k,value:v,date:iso()});
 const same=o=>({tab:o.type=='lab'?'Raw_Labs':'Raw_Medical',row:o.row,name:o.title,date:iso(o.type=='lab'?o.at:o.start)});
-const heal=o=>change({op:'heal',...same(o),end:iso()}),wipe=o=>change({op:'wipe',...same(o)});
+const heal=async o=>change({op:'heal',...same(await real(o)),end:iso()}),wipe=async o=>change({op:'wipe',...same(await real(o))});
 // run a save from a button: one tap, one write, and say so if it failed
-async function work(b,fn,ok){if(b.disabled)return;const t=b.textContent;b.disabled=true;b.textContent='Saving';try{await fn();ok()}catch(e){const m=$('er');if(m)m.textContent=(e?.code=='changed'?'':'Not saved. ')+why(e);b.disabled=false;b.textContent=t}}
+async function work(b,fn,ok){if(b.disabled)return;const t=b.textContent,w=setTimeout(()=>{b.textContent='Saving'},250);b.disabled=true;try{await fn();clearTimeout(w);ok()}catch(e){clearTimeout(w);const m=$('er');if(m)m.textContent=(e?.code=='changed'?'':'Not saved. ')+why(e);b.disabled=false;b.textContent=t}}
 function toast(m){$('toast').classList.toggle('hid',!m);if(m)$('tm').textContent=m}
 function show(quiet){stops();body();health();app.classList.remove('wait');if(shown!=S.w&&!quiet&&!app.classList.contains('st')&&pager.scrollLeft<20)drive(S.w);else{place(S.w);if(quiet)rs.scrollTop=spot(S.w)}}
 async function refresh(quiet){if(!LINK.url||app.classList.contains('sh'))return;try{await load();if(!app.classList.contains('sh'))show(quiet)}catch(e){failed=true;app.classList.remove('wait');head();toast(why(e)+(S.stops?' Showing saved numbers.':''))}}
@@ -504,19 +522,17 @@ const titled=t=>`<div class="hd"><h2>${t}</h2>${flow?`<span>${flow.i} of ${flow.
 function step(){const c=nowCheck(),L=todo(c),first=!flow;if(!L.length){const nx=(S.checks||[]).find(x=>x.date>iso());flow=null;open(`<h2>Done.</h2><div class="sub">${nx?`Next one: ${dy(when(nx.date))}.`:'See you next time.'}</div>`);slide();camera();setTimeout(()=>{if($('sb').textContent.startsWith('Done.'))close()},2200);return}
  flow={i:c.steps.length-L.length+1,n:c.steps.length};const k=L[0];k=='photos'?photos():k=='inbody'?inbody():measure(PART.findIndex(p=>p.k==k));if(!first)slide()}
 const slide=()=>{const e=$('sb');e.classList.remove('in');void e.offsetWidth;e.classList.add('in');setTimeout(()=>e.classList.remove('in'),400)};
-const noted=(k,p)=>{S.shots=p?.shots||{...S.shots,[k]:iso()};keep()};
-const send=async q=>{try{return await ask({date:iso(),...q})}catch(e){throw e?.code=='net'||e?.code=='key'?e:{code:'photos'}}};
 const choose=(accept,fn)=>{const i=document.createElement('input');i.type='file';i.accept=accept;i.style.display='none';document.body.append(i);i.oncancel=()=>i.remove();i.onchange=()=>{const f=i.files[0];i.remove();if(f)fn(f)};i.click()};
 function photos(){const c=flow&&nowCheck(),n=Object.keys(PICS).length,html=`${titled('Photos')}<div class="poses">${POSE.map(([k,t,g])=>`<button type="button" data-k="${k}" aria-label="${t}${PICS[k]?', chosen':shot(k,c)?', saved':''}">${PICS[k]?`<img src="${PICS[k]}" alt="">`:`<svg width="92" height="166" viewBox="0 0 100 180" aria-hidden="true"><g transform="translate(50 4) scale(.3)">${g()}</g></svg>`}<span>${t}</span>${!PICS[k]&&shot(k,c)?`<i>${TICK}</i>`:''}</button>`).join('')}</div><p class="err" id="er" role="alert"></p><button type="button" class="go" id="ok"${n?'':' disabled'}>Save</button>`;
  if(app.classList.contains('sh'))$('sb').innerHTML=html;else open(html);
  $('sb').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>choose('image/*',async f=>{try{PICS[b.dataset.k]=await shrink(f);if($('ok')&&document.querySelector('.poses'))photos()}catch(e){if($('er'))$('er').textContent='That photo could not be opened. Try another one.'}}));
- $('ok').onclick=()=>work($('ok'),async()=>{for(const k of Object.keys(PICS)){noted(k,await send({op:'photo',pose:k,data:PICS[k].split(',')[1]}));delete PICS[k]}},()=>{camera();if(flow&&!todo(nowCheck()).includes('photos'))return step();photos();if(flow)return;$('ok').textContent='Saved';setTimeout(()=>{if(document.querySelector('.poses')&&!Object.keys(PICS).length)close()},1100)})}
+ $('ok').onclick=()=>work($('ok'),async()=>{for(const k of Object.keys(PICS)){await change({op:'photo',pose:k,date:iso(),data:PICS[k].split(',')[1]});delete PICS[k]}},()=>{camera();if(flow&&!todo(nowCheck()).includes('photos'))return step();photos();if(flow)return;$('ok').textContent='Saved';setTimeout(()=>{if(document.querySelector('.poses')&&!Object.keys(PICS).length)close()},1100)})}
 // the InBody sheet: kept out of sight, only a tick shows that it is ready
 let sheetIn=null;const raw64=f=>new Promise((ok,no)=>{const q=new FileReader();q.onload=()=>ok(q.result);q.onerror=no;q.readAsDataURL(f)});
 function inbody(){const html=`${titled('InBody')}<div class="sub">A photo or the PDF of your result.</div><button type="button" id="ib">${sheetIn?TICK+'<span>Ready</span>':UP+'<span>Choose it</span>'}</button><p class="err" id="er" role="alert"></p><button type="button" class="go" id="ok"${sheetIn?'':' disabled'}>Save</button>`;
  if(app.classList.contains('sh'))$('sb').innerHTML=html;else open(html);
  $('ib').onclick=()=>choose('image/*,application/pdf',async f=>{try{if(/pdf$/i.test(f.type||f.name)){if(f.size>85e5)throw 0;sheetIn=(await raw64(f)).split(',')[1];if(!sheetIn.startsWith('JVBER')){sheetIn=null;throw 0}}else sheetIn=(await shrink(f)).split(',')[1];if($('ib'))inbody()}catch(e){if($('er'))$('er').textContent='That file could not be opened. Try a photo of it.'}});
- $('ok').onclick=()=>work($('ok'),async()=>{noted('inbody',await send({op:'inbody',data:sheetIn}));sheetIn=null},()=>{camera();step()})}
+ $('ok').onclick=()=>work($('ok'),async()=>{await change({op:'inbody',date:iso(),data:sheetIn});sheetIn=null},()=>{camera();step()})}
 $('cam').onclick=()=>{todo(nowCheck()).length?step():photos()};camera();
 // ---- reminders: this device asks Apple for an address, the script writes to it ----
 const canBell=()=>!!S.push&&'PushManager'in window&&'Notification'in window&&'serviceWorker'in navigator,b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -562,7 +578,7 @@ function setup(){const e=$('setup');e.classList.remove('hid');app.classList.remo
  if(LINK.url){$('su').value=LINK.url;$('sn').onclick=()=>e.classList.add('hid')}
  $('sc').onclick=async()=>{const b=$('sc'),m=$('se'),u=($('su').value.match(/https:\/\/script\.google\.com\/(?:a\/macros\/[^/\s]+|macros)\/s\/[\w-]+\/exec/)||[])[0],k=$('sk').value.trim();m.textContent='';if(!u)return m.textContent='Paste the web app link. It ends in /exec.';if(!k)return m.textContent='Paste the key.';
   b.disabled=true;b.textContent='Connecting';try{const p=await ask({op:'load'},{url:u,key:k});LINK.url=u;LINK.key=k;localStorage.setItem(LK,JSON.stringify(LINK));navigator.storage?.persist?.().catch(()=>{});turn++;take(p);e.classList.add('hid');e.innerHTML='';show(1)}catch(x){m.textContent=why(x)}b.disabled=false;b.textContent='Connect'}}
-if(LINK.url){body();if(S.dirty){dirty=true;push()}refresh(!S.wt).then(()=>{if(S.bell&&canBell()&&!failed)bell(true,1).catch(e=>{if(/bell|push/.test(e?.code)){S.bell=false;keep()}})})}else setup();
+if(LINK.url){drain();body();if(S.dirty){dirty=true;push()}refresh(!S.wt).then(()=>{if(S.bell&&canBell()&&!failed)bell(true,1).catch(e=>{if(/bell|push/.test(e?.code)){S.bell=false;keep()}})})}else setup();
 const toBody=()=>{if(LINK.url&&!app.classList.contains('sh'))go(1,1)};if(location.hash=='#body'){history.replaceState(null,'','./');requestAnimationFrame(()=>requestAnimationFrame(toBody))}navigator.serviceWorker?.addEventListener('message',e=>{if(e.data=='body')toBody()});
 // ---- works offline, and updates itself ----
 if('serviceWorker'in navigator){const had=!!navigator.serviceWorker.controller;let neu=false;const swap=()=>{if(neu&&(document.hidden||!app.classList.contains('sh')&&$('setup').classList.contains('hid')))location.reload()};
