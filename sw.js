@@ -1,5 +1,5 @@
 // Keeps Stride's own files on the device. Health numbers never pass through here.
-const V='stride-fbaca21324',OCR='stride-ocr-1',F=['./','manifest.json','icon-180.png','icon-192.png'];
+const V='stride-1d01e34a26',OCR='stride-ocr-1',F=['./','manifest.json','icon-180.png','icon-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('stride-')&&n!=V&&n!=OCR).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 self.addEventListener('push',e=>{let t={};try{t=e.data.json()}catch(x){}e.waitUntil(self.registration.showNotification(t.title||'Check-in day.',{body:t.body||'The tape wants a word.',tag:'check-in',icon:'icon-192.png'}))});

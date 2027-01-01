@@ -431,12 +431,12 @@ const medOf=(r,i)=>{if(!r[2])return null;const st=(r[4]||'').toLowerCase(),start
 const full=(a,f)=>a.map(f).filter(Boolean);
 function take(p){
  const set=p.settings,row=n=>set.find(r=>r[0]==n),h=set.findIndex(r=>r[3]=='Cardio goal'),ms=h<0?[]:set.slice(h+1,h+7).map(r=>({t:day(r[0]),kg:nu(r[1]),waist:nu(r[2]),cardio:r[3]||''}));
- const st=nu(row('Weight (kg)')?.[1]);if(st){START=S.start=st;KN[0][0]=st}S.begin=day(row('Start_Date')?.[1]);S.test=!!p.test;
+ const st=nu(row('Weight (kg)')?.[1]);if(st){START=S.start=st;KN[0][0]=st}S.begin=day(row('Start_Date')?.[1]);if(S.test!=!!p.test)S.shots={};S.test=!!p.test;
  if(ms.length==6&&ms.every((m,i)=>m.t&&m.kg&&m.kg<(i?ms[i-1].kg:START)))S.stops=ms;
  const d=p.daily.map(r=>[day(r[0]),nu(r[1])]).filter(r=>r[0]&&r[1]).sort((a,b)=>a[0]-b[0]),last=d.at(-1),wk=last?d.filter(r=>r[0]>last[0]-6.5*864e5):[];
  S.w=last?Math.round(wk.reduce((a,r)=>a+r[1],0)/wk.length*10)/10:START;S.wt=last?last[0]:null;
  S.body={};PART.forEach(q=>{const a=p.body.map(r=>[day(r[0]),nu(r[q.c])]).filter(r=>r[0]&&r[1]).sort((a,b)=>a[0]-b[0]);if(a.length)S.body[q.k]={v:a.at(-1)[1],t:a.at(-1)[0],v0:a[0][1],t0:a[0][0]}});S.waist=S.body.waist?.v??null;S.waist0=S.body.waist?.v0??null;
- if(p.checks)S.checks=p.checks;if(p.shots)S.shots=p.shots;if(p.push!=null)S.push=p.push;
+ if(p.checks)S.checks=p.checks;if(p.shots)newer(p.shots);if(p.push!=null)S.push=p.push;
  S.items=[...full(p.labs,labOf),...full(p.medical,medOf)];OUT.forEach(o=>put(o.q));
  if(p.prefs&&!dirty){['color','mark','mode'].forEach(n=>{if(p.prefs[n])S[n]=p.prefs[n]});S.alias={...(p.prefs.alias||{})}}
  at0=Date.now();failed=false;keep();theme();toast()}
@@ -449,14 +449,21 @@ function put(q){if(q.op=='tape'){const t=when(q.date),o=S.body[q.part];S.body={.
  else if(q.op=='photo'||q.op=='inbody'){const k=q.pose||'inbody';if(!(S.shots[k]>q.date))S.shots={...S.shots,[k]:q.date}}
  else if(q.op=='add')q.rows.forEach((w,i)=>{const o=(q.tab=='Raw_Labs'?labOf:medOf)(w,0);if(!o)return;const d=x=>iso(x.at||x.start);if(S.items.some(x=>x.type==o.type&&key(x.title)==key(o.title)&&d(x)==d(o)&&(o.type!='lab'||x.v==o.v)))return;S.items=[...S.items,{...o,id:'P'+Date.now()+i,row:1e6+i,wait:1}]})
  else{const it=S.items.find(x=>x.row==q.row&&(x.type=='lab')==(q.tab=='Raw_Labs')&&x.title==q.name);if(!it)return;if(q.op=='heal')it.end=when(q.end);else S.items=S.items.filter(x=>x!=it)}}
+// photos travel side by side: once Google has them, it finishes by itself even if the app is closed
+const laneOf=q=>q.op=='photo'||q.op=='inbody'?q.pose||'inbody':'main',LANES={},aim=q=>q.op=='tape'?q.part+q.date:laneOf(q)!='main'?laneOf(q)+q.date:null;
+const drop=async o=>{const i=OUT.indexOf(o);if(i>=0)OUT.splice(i,1);await box(b=>b.delete(o.id)).catch(()=>{})};
 async function change(q){let id;await outReady;try{id=await box(o=>o.add(q))}catch(e){const p=await ask(q);turn++;if(p.settings)take(p);else{put(q);keep()}return}
+ if(aim(q))for(const o of OUT.filter(o=>!o.now&&aim(o.q)==aim(q)))await drop(o);
  OUT.push({id,q,tries:0});put(q);keep();drain()}
-let going=null,again=0;const drain=()=>going||(going=sendAll().finally(()=>{going=null;if(OUT.length){clearTimeout(again);again=setTimeout(()=>{if(!document.hidden)drain()},30000)}}));
-async function sendAll(){await outReady;if(!LINK.url||!OUT.length)return;let ok,bad=null,lost=false;
- do{ok=0;for(const o of[...OUT]){const gone=async()=>{OUT.splice(OUT.indexOf(o),1);await box(b=>b.delete(o.id)).catch(()=>{})};
-  try{const p=await ask(o.q);await gone();ok++;turn++;if(p.settings)take(p);else if(p.shots){S.shots=p.shots;OUT.forEach(x=>put(x.q));keep()}fresh()}
-  catch(e){if(e?.code=='changed'){await gone();if(!o.tries)lost=true;await load().catch(()=>{});fresh();continue}o.tries++;bad={e,q:o.q};if(/^(net|key|none)$/.test(e?.code))break}}}while(ok&&OUT.length&&!(bad&&bad.e.code=='net'));
- if(!OUT.length){if(bad)toast()}else if(bad&&bad.e.code!='net')toast(bad.e.code=='key'?why(bad.e):'A save is waiting. '+why(/^(photo|inbody)$/.test(bad.q.op)&&bad.e.code=='script'?{code:'photos'}:bad.e));if(lost)toast(why({code:'changed'}))}
+let again=0;async function drain(){await outReady;if(!LINK.url||!OUT.length)return;
+ for(const o of OUT){const k=laneOf(o.q);LANES[k]??=lane(k).finally(()=>delete LANES[k])}
+ await Promise.all(Object.values(LANES));clearTimeout(again);if(OUT.length)again=setTimeout(()=>{if(!document.hidden)drain()},30000);else if(/^A save/.test($('tm').textContent))toast()}
+async function lane(k){const tried=new Set();let o;while(o=OUT.find(x=>laneOf(x.q)==k&&!tried.has(x.id))){tried.add(o.id);o.now=1;
+  try{const p=await ask(o.q);await drop(o);turn++;if(p.settings)take(p);else if(p.shots){newer(p.shots);keep()}fresh()}
+  catch(e){o.now=0;if(e?.code=='changed'){await drop(o);await load().catch(()=>{});fresh();if(!o.tries)toast(why(e));continue}
+   o.tries++;if(aim(o.q)&&OUT.some(x=>x.id>o.id&&aim(x.q)==aim(o.q))){await drop(o);continue}
+   if(e?.code=='key')toast(why(e));if(/^(net|key|none)$/.test(e?.code))break;toast('A save is waiting. '+why(k!='main'&&e?.code=='script'?{code:'photos'}:e))}}}
+const newer=n=>{const s={...S.shots};for(const k in n)if(!(s[k]>n[k]))s[k]=n[k];S.shots=s};
 let stale=false;const fresh=()=>{if(app.classList.contains('sh'))stale=true;else{stale=false;body();health()}};
 // an entry that is still on its way has no row in the sheet yet
 const real=async o=>{if(!o.wait)return o;await drain();const d=x=>iso(x.at||x.start),f=S.items.find(x=>!x.wait&&x.type==o.type&&key(x.title)==key(o.title)&&d(x)==d(o));if(!f)throw{code:'net'};return f};
